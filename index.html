@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Restaurant Bestellsystem</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg1:#FFFFFF;--bg2:#F7F6F4;--bg3:#F0EEEa;
+  --border:#E8E6E1;--border2:#D4D1CB;
+  --text1:#1A1A1A;--text2:#6B6862;--text3:#A8A5A0;
+  --accent:#D85A30;--accent-d:#993C1D;--accent-dd:#712B13;--accent-l:#FAECE7;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#ECEAE5;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.app{display:flex;height:780px;width:1100px;border-radius:18px;border:0.5px solid var(--border);overflow:hidden;background:var(--bg2);box-shadow:0 20px 60px rgba(0,0,0,0.15);}
+
+/* SIDEBAR */
+.sb{width:72px;background:#111110;display:flex;flex-direction:column;align-items:center;padding:20px 0 16px;gap:2px;flex-shrink:0;}
+.sb-logo{width:38px;height:38px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+.sb-logo i{color:#fff;font-size:20px;}
+.sb-btn{width:48px;height:52px;border:none;border-radius:10px;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#5F5E5A;transition:all 0.16s;font-size:9px;font-family:inherit;font-weight:500;position:relative;}
+.sb-btn i{font-size:20px;}
+.sb-btn:hover{background:#1E1E1C;color:#B4B2A9;}
+.sb-btn.active{background:#1E1E1C;color:#F0997B;}
+.sb-btn.active::after{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:2.5px;height:22px;background:var(--accent);border-radius:2px 0 0 2px;}
+.sb-sep{width:24px;height:0.5px;background:#1E1E1C;margin:8px 0;}
+.sb-spacer{flex:1;}
+.cart-badge{position:absolute;top:6px;right:6px;width:16px;height:16px;background:var(--accent);border-radius:50%;font-size:9px;color:#fff;display:none;align-items:center;justify-content:center;font-weight:700;}
+
+/* LAYOUT */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.page{display:none;flex-direction:column;height:100%;}
+.page.active{display:flex;}
+.topbar{height:54px;padding:0 20px;background:var(--bg1);border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.tb-ic{width:30px;height:30px;border-radius:8px;background:var(--accent-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tb-ic i{font-size:15px;color:var(--accent-d);}
+.topbar h2{font-size:14px;font-weight:500;color:var(--text1);}
+.tb-end{margin-left:auto;display:flex;align-items:center;gap:8px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border:0.5px solid var(--border);background:var(--bg2);color:var(--text1);transition:all 0.14s;}
+.btn:hover{background:var(--bg3);}
+.btn i{font-size:14px;}
+.btn-p{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-p:hover{background:var(--accent-d);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text2);}
+.btn-ghost:hover{background:var(--bg2);}
+.btn-del{border-color:#F0C0C0;color:#791F1F;}
+.btn-del:hover{background:#FCEBEB;}
+.btn-sm{padding:5px 11px;font-size:11px;}
+
+/* ── PAGE 0: HOME ── */
+.pg0-body{flex:1;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
+.sec-ttl{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:10px;}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.tc{background:var(--bg1);border:0.5px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:11px;transition:all 0.16s;position:relative;}
+.tc:hover{border-color:var(--accent);background:var(--accent-l);}
+.tc.sel{border:1.5px solid var(--accent);background:var(--accent-l);}
+.tc-ic{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tc-ic i{font-size:19px;}
+.tc-name{font-size:13px;font-weight:500;color:var(--text1);}
+.tc.sel .tc-name{color:var(--accent-dd);}
+.tc-sub{font-size:11px;color:var(--text2);}
+.tc.sel .tc-sub{color:var(--accent-d);}
+.tc-chk{position:absolute;top:9px;right:9px;width:15px;height:15px;background:var(--accent);border-radius:50%;display:none;align-items:center;justify-content:center;}
+.tc-chk i{font-size:8px;color:#fff;}
+.tc.sel .tc-chk{display:flex;}
+
+/* PANELS */
+.info-panel{border-radius:12px;overflow:visible;display:none;}
+.info-panel.show{display:block;}
+.panel-head{padding:10px 14px;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;}
+.ph-l{display:flex;align-items:center;gap:7px;}
+.ph-l i{font-size:14px;}
+.ph-l span{font-size:12px;font-weight:500;}
+.panel-body{padding:14px;background:var(--bg1);border:0.5px solid;border-top:none;border-radius:0 0 12px 12px;display:flex;flex-direction:column;gap:12px;}
+.orange .panel-head{background:var(--accent-l);border:0.5px solid #F0BBA0;}
+.orange .ph-l i,.orange .ph-l span{color:var(--accent-dd);}
+.orange .panel-body{border-color:#F0BBA0;}
+.green .panel-head{background:#E1F5EE;border:0.5px solid #9FE1CB;}
+.green .ph-l i,.green .ph-l span{color:#085041;}
+.green .panel-body{border-color:#9FE1CB;}
+.blue .panel-head{background:#E6F1FB;border:0.5px solid #B5D4F4;}
+.blue .ph-l i,.blue .ph-l span{color:#0C447C;}
+.blue .panel-body{border-color:#B5D4F4;}
+.purple .panel-head{background:#EEEDFE;border:0.5px solid #CECBF6;}
+.purple .ph-l i,.purple .ph-l span{color:#3C3489;}
+.purple .panel-body{border-color:#CECBF6;padding:0;}
+
+/* FORMS */
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.f-row{display:flex;flex-direction:column;gap:5px;}
+.f-lbl{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:0.3px;}
+.f-inp{border:0.5px solid var(--border);border-radius:8px;padding:8px 11px;font-size:13px;font-family:inherit;color:var(--text1);background:var(--bg2);outline:none;width:100%;transition:border-color 0.14s;}
+.f-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(216,90,48,0.08);}
+.f-inp::placeholder{color:var(--text3);}
+.divider{height:0.5px;background:var(--border);}
+.mode-toggle{display:flex;gap:4px;background:var(--bg2);border:0.5px solid var(--border);border-radius:9px;padding:3px;}
+.mode-btn{flex:1;border:none;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:500;font-family:inherit;cursor:pointer;background:transparent;color:var(--text2);transition:all 0.14s;display:flex;align-items:center;justify-content:center;gap:4px;}
+.mode-btn i{font-size:12px;}
+.mode-btn.on{background:var(--bg1);color:var(--accent-dd);border:0.5px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,0.07);}
+.dd-wrap{position:relative;}
+.dd-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text3);pointer-events:none;}
+.dd-inp{padding-left:32px!important;}
+.dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg1);border:0.5px solid var(--border);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,0.12);z-index:999;overflow:hidden;display:none;max-height:160px;overflow-y:auto;}
+.dropdown.open{display:block;}
+.dd-item{padding:9px 12px;font-size:13px;color:var(--text1);cursor:pointer;display:flex;align-items:center;gap:8px;transition:background 0.12s;}
+.dd-item:hover{background:var(--accent-l);}
+.dd-item i{font-size:13px;color:var(--accent);flex-shrink:0;}
+.dd-sub{font-size:11px;color:var(--text3);margin-left:auto;}
+.dd-empty{padding:10px 12px;font-size:12px;color:var(--text3);text-align:center;}
+.chip{display:none;align-items:center;gap:8px;border-radius:8px;padding:7px 11px;}
+.chip.show{display:flex;}
+.chip-name{font-size:13px;font-weight:500;flex:1;}
+.chip-sub{font-size:11px;}
+.chip-x{border:none;background:none;cursor:pointer;font-size:14px;display:flex;align-items:center;padding:0;}
+.city-chip{background:var(--accent-l);border:0.5px solid #F0BBA0;}
+.city-chip .chip-name{color:var(--accent-dd);}
+.city-chip .chip-sub{color:var(--accent-d);}
+.city-chip .chip-x{color:var(--accent-d);}
+.street-chip{background:#E6F1FB;border:0.5px solid #B5D4F4;}
+.street-chip .chip-name{color:#0C447C;}
+.street-chip .chip-x{color:#185FA5;}
+.addr-grid{display:grid;grid-template-columns:2fr 1fr;gap:9px;}
+.time-opts{display:flex;gap:7px;}
+.t-opt{flex:1;border:0.5px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;background:var(--bg2);font-family:inherit;font-size:12px;font-weight:500;color:var(--text2);transition:all 0.14s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.t-opt i{font-size:14px;}
+.t-opt.on{border:1.5px solid var(--accent);background:var(--accent-l);color:var(--accent-dd);}
+.t-sel-wrap{display:none;gap:8px;align-items:center;margin-top:8px;}
+.t-sel-wrap.show{display:flex;}
+.t-sel{border:0.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;color:var(--text1);background:var(--bg2);outline:none;flex:1;}
+.t-sel:focus{border-color:var(--accent);}
+.sum-strip{background:var(--bg2);border:0.5px solid var(--border);border-radius:9px;padding:10px 13px;display:none;flex-direction:column;gap:4px;}
+.sum-strip.show{display:flex;}
+.sum-row{display:flex;gap:6px;font-size:12px;align-items:flex-start;}
+.sum-row i{font-size:13px;color:var(--accent);flex-shrink:0;margin-top:1px;}
+.sum-row span{color:var(--text2);line-height:1.5;}
+.tbl-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;}
+.tbl-btn{border:0.5px solid var(--border);border-radius:7px;padding:7px 4px;font-size:12px;font-weight:500;font-family:inherit;background:var(--bg2);color:var(--text1);cursor:pointer;transition:all 0.13s;text-align:center;}
+.tbl-btn.on{border:1.5px solid #378ADD;background:#E6F1FB;color:#0C447C;}
+.ft-area{width:100%;border:none;outline:none;font-family:inherit;font-size:13px;color:var(--text1);background:transparent;resize:none;height:100px;padding:14px 15px;line-height:1.7;}
+.ft-area::placeholder{color:var(--text3);}
+.ft-bar{padding:8px 12px;border-top:0.5px solid #CECBF6;background:#F8F8FD;display:flex;align-items:center;gap:7px;}
+.ft-count{font-size:11px;color:var(--text3);margin-right:auto;}
+.ft-prev{margin:0 13px 13px;border:0.5px dashed #AFA9EC;border-radius:8px;background:#F8F8FD;padding:10px 12px;display:none;}
+.ft-prev.show{display:block;}
+.ft-prev-lbl{font-size:9px;font-weight:500;color:#7F77DD;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;}
+.ft-prev-txt{font-size:12px;color:#26215C;line-height:1.65;white-space:pre-wrap;word-break:break-word;}
+.note-wrap{background:var(--bg1);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;}
+.note-wrap textarea{width:100%;border:none;outline:none;font-family:inherit;font-size:13px;color:var(--text1);background:transparent;resize:none;height:55px;padding:10px 14px;line-height:1.65;}
+.note-wrap textarea::placeholder{color:var(--text3);}
+.pg0-foot{padding:13px 20px;background:var(--bg1);border-top:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.foot-lbl{font-size:12px;color:var(--text2);}
+.foot-lbl strong{color:var(--text1);font-weight:500;}
+
+/* ── PAGE 1: ORDERS ── */
+.ord-top{padding:10px 16px 12px;background:var(--bg1);border-bottom:0.5px solid var(--border);flex-shrink:0;}
+.ord-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.ord-row h2{font-size:14px;font-weight:500;color:var(--text1);}
+.cat-badge{margin-left:auto;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:var(--accent-l);color:var(--accent-dd);}
+.cats-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:2px 0;}
+.cat-b{display:flex;flex-direction:column;align-items:center;gap:5px;border:1.5px solid transparent;border-radius:10px;padding:9px 4px 8px;cursor:pointer;background:transparent;transition:all 0.15s;font-family:inherit;}
+.cat-b:hover{background:var(--bg2);border-color:var(--border);transform:translateY(-1px);}
+.cat-b.on{border-color:var(--text1);background:var(--bg2);box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+.cb-dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.15);}
+.cb-lbl{font-size:9.5px;font-weight:500;text-align:center;line-height:1.3;width:100%;}
+.ord-content{flex:1;display:flex;overflow:hidden;}
+
+/* PRODUCTS */
+.products-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.prod-search{padding:10px 12px;border-bottom:0.5px solid var(--border);background:var(--bg1);}
+.prod-search input{width:100%;border:0.5px solid var(--border);border-radius:8px;padding:7px 11px 7px 32px;font-size:12px;font-family:inherit;color:var(--text1);background:var(--bg2);outline:none;}
+.prod-search input:focus{border-color:var(--accent);}
+.prod-search-wrap{position:relative;}
+.prod-search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text3);}
+.products-area{flex:1;padding:12px;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;}
+.prod-card{background:var(--bg1);border:0.5px solid var(--border);border-radius:10px;padding:11px 10px;display:flex;flex-direction:column;gap:5px;position:relative;transition:border-color 0.14s;}
+.prod-card:hover{border-color:var(--accent);}
+.prod-head{display:flex;align-items:flex-start;gap:6px;margin-bottom:2px;}
+.prod-num{font-size:9px;font-weight:600;color:var(--text3);background:var(--bg2);padding:2px 5px;border-radius:4px;flex-shrink:0;margin-top:1px;}
+.prod-name{font-size:12px;font-weight:500;color:var(--text1);line-height:1.3;flex:1;}
+.prod-badges{display:flex;gap:3px;flex-wrap:wrap;}
+.badge-new{font-size:9px;font-weight:600;padding:2px 5px;border-radius:4px;background:#E1F5EE;color:#085041;}
+.badge-hot{font-size:9px;font-weight:600;padding:2px 5px;border-radius:4px;background:#FCEBEB;color:#791F1F;}
+.prod-desc{font-size:10px;color:var(--text3);line-height:1.4;}
+.prod-price-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px;}
+.prod-price{font-size:11px;color:var(--text2);}
+.size-btn{font-size:10px;font-weight:500;padding:3px 7px;border-radius:6px;border:0.5px solid var(--border);background:var(--bg2);cursor:pointer;color:var(--text2);font-family:inherit;transition:all 0.12s;}
+.size-btn:hover{border-color:var(--accent);background:var(--accent-l);color:var(--accent-dd);}
+.prod-add{position:absolute;bottom:9px;right:9px;width:22px;height:22px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.prod-add i{font-size:12px;color:#fff;}
+.prod-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text3);padding:40px 0;}
+.prod-empty i{font-size:40px;opacity:0.15;}
+.prod-empty p{font-size:13px;}
+
+/* CART */
+.cart-side{width:220px;background:var(--bg1);border-left:0.5px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+.cart-head{padding:11px 14px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cart-head span{font-size:13px;font-weight:500;color:var(--text1);}
+.cart-clear{font-size:11px;color:var(--text3);border:none;background:none;cursor:pointer;font-family:inherit;}
+.cart-clear:hover{color:#A32D2D;}
+.cart-items{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+.cart-empty-s{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text3);}
+.cart-empty-s i{font-size:28px;opacity:0.15;}
+.cart-empty-s p{font-size:11px;}
+.cart-item{background:var(--bg2);border-radius:8px;padding:8px 9px;display:flex;flex-direction:column;gap:4px;}
+.ci-top{display:flex;align-items:flex-start;gap:5px;}
+.ci-name{flex:1;font-size:11px;color:var(--text1);font-weight:500;line-height:1.3;}
+.ci-qty{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.ci-btn{width:18px;height:18px;border-radius:50%;border:0.5px solid var(--border);background:var(--bg1);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--text2);font-family:inherit;flex-shrink:0;}
+.ci-btn:hover{border-color:var(--accent);color:var(--accent);}
+.ci-n{font-size:12px;font-weight:500;color:var(--text1);min-width:14px;text-align:center;}
+.ci-price{font-size:10px;color:var(--text3);}
+.cart-foot{padding:11px 12px;border-top:0.5px solid var(--border);}
+.cart-tot{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px;}
+.cart-tot.big{font-size:14px;font-weight:500;color:var(--text1);margin-bottom:10px;}
+.cart-tot.big span:last-child{color:var(--accent);}
+
+/* ── PAGE 2: INVOICE ── */
+.inv-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:11px;}
+.rc{background:var(--bg1);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;}
+.rc-head{padding:12px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.rc-name{font-size:14px;font-weight:500;color:var(--text1);display:flex;align-items:center;gap:6px;}
+.rc-name i{font-size:14px;color:var(--accent);}
+.rc-no{font-size:11px;padding:2px 9px;border-radius:20px;background:var(--bg2);border:0.5px solid var(--border);color:var(--text2);}
+.rc-meta{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:0.5px solid var(--border);}
+.mc{padding:9px 16px;border-right:0.5px solid var(--border);}
+.mc:last-child{border-right:none;}
+.mc-l{font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;}
+.mc-v{font-size:13px;font-weight:500;color:var(--text1);}
+.inv-t{width:100%;border-collapse:collapse;table-layout:fixed;}
+.inv-t th{font-size:9.5px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;padding:7px 16px;text-align:left;background:var(--bg2);border-bottom:0.5px solid var(--border);}
+.inv-t th:last-child{text-align:right;}
+.inv-t td{padding:9px 16px;font-size:13px;color:var(--text1);border-bottom:0.5px solid var(--border);}
+.inv-t td:last-child{text-align:right;font-weight:500;}
+.inv-t tr:last-child td{border-bottom:none;}
+.qb{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent-l);color:var(--accent-dd);align-items:center;justify-content:center;font-size:10px;font-weight:500;}
+.tots{border-top:0.5px solid var(--border);padding:11px 16px;display:flex;flex-direction:column;gap:5px;}
+.trow{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);}
+.trow.gd{font-size:14px;font-weight:500;color:var(--text1);padding-top:9px;margin-top:3px;border-top:0.5px solid var(--border);}
+.trow.gd span:last-child{color:var(--accent);}
+.ft-inv-block{background:#F8F8FD;border:0.5px solid #CECBF6;border-radius:10px;padding:12px 14px;display:none;}
+.ft-inv-block.show{display:block;}
+.ft-inv-lbl{font-size:9px;font-weight:500;color:#7F77DD;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.ft-inv-txt{font-size:13px;color:#26215C;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
+.inv-addr-block{background:var(--bg2);border:0.5px solid var(--border);border-radius:9px;padding:10px 14px;display:none;}
+.inv-addr-block.show{display:flex;flex-direction:column;gap:4px;}
+.ia-row{display:flex;gap:6px;font-size:12px;align-items:flex-start;}
+.ia-row i{font-size:13px;color:var(--accent);flex-shrink:0;margin-top:1px;}
+.ia-row span{color:var(--text2);line-height:1.5;}
+.note-s{background:var(--bg2);border:0.5px dashed var(--border);border-radius:9px;padding:10px 14px;}
+.note-s .nl{font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;}
+.note-s .nt{font-size:12px;color:var(--text2);}
+.inv-foot{padding:12px 20px;background:var(--bg1);border-top:0.5px solid var(--border);display:flex;gap:7px;align-items:center;flex-shrink:0;}
+.pgrp{display:flex;gap:3px;background:var(--bg2);border:0.5px solid var(--border);border-radius:9px;padding:3px;}
+.pgll{font-size:11px;font-weight:500;padding:4px 11px;border-radius:7px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;transition:all 0.14s;}
+.pgll.on{background:var(--bg1);color:var(--accent-dd);border:0.5px solid var(--border);}
+
+/* ── PAGE 3: SETTINGS ── */
+.set-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;}
+.sc{background:var(--bg1);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;}
+.sc-ttl{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;padding:9px 16px;background:var(--bg2);border-bottom:0.5px solid var(--border);}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:0.5px solid var(--border);}
+.sr:last-child{border-bottom:none;}
+.sr-l{display:flex;flex-direction:column;gap:1px;}
+.sr-lbl{font-size:13px;color:var(--text1);}
+.sr-dsc{font-size:11px;color:var(--text3);}
+.si{border:0.5px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-family:inherit;color:var(--text1);background:var(--bg2);outline:none;width:160px;}
+.si:focus{border-color:var(--accent);}
+.tgl{width:36px;height:20px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:10px;cursor:pointer;position:relative;transition:background 0.18s;flex-shrink:0;}
+.tgl.on{background:var(--accent);border-color:var(--accent);}
+.tgl::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left 0.18s;}
+.tgl.on::after{left:18px;}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-box{background:var(--bg1);border-radius:16px;width:600px;max-width:95vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;border:0.5px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.25);transform:translateY(16px);transition:transform 0.2s;}
+.modal-overlay.open .modal-box{transform:translateY(0);}
+.modal-header{padding:16px 20px;border-bottom:0.5px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;background:var(--bg1);}
+.modal-title{display:flex;flex-direction:column;gap:3px;}
+.modal-title .mid{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:0.3px;}
+.modal-title .mname{font-size:16px;font-weight:500;color:var(--text1);line-height:1.3;}
+.modal-desc{font-size:11px;color:var(--text2);line-height:1.5;margin-top:3px;}
+.modal-close{width:30px;height:30px;border-radius:8px;border:none;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);flex-shrink:0;}
+.modal-close:hover{background:var(--bg3);color:var(--text1);}
+.modal-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px;}
+.modal-footer{padding:14px 20px;border-top:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg1);}
+.modal-total-wrap{display:flex;flex-direction:column;gap:1px;}
+.modal-total-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;}
+.modal-total{font-size:20px;font-weight:600;color:var(--accent);}
+
+/* modal sections */
+.ms{display:flex;flex-direction:column;gap:8px;}
+.ms-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;display:flex;align-items:center;gap:5px;}
+
+/* size options */
+.size-opts{display:flex;gap:7px;flex-wrap:wrap;}
+.size-opt{padding:8px 14px;border-radius:9px;border:1.5px solid var(--border);background:var(--bg2);cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all 0.14s;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.size-opt .so-sz{font-size:12px;font-weight:600;}
+.size-opt .so-pr{font-size:11px;color:var(--text3);}
+.size-opt:hover{border-color:var(--accent);background:var(--accent-l);}
+.size-opt.on{border-color:var(--accent);background:var(--accent-l);color:var(--accent-dd);}
+.size-opt.on .so-sz{color:var(--accent-dd);}
+.size-opt.on .so-pr{color:var(--accent);}
+
+/* free sauce */
+.free-sauce-wrap{background:#FAECE7;border:0.5px solid #F0BBA0;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.free-sauce-lbl{font-size:11px;font-weight:600;color:var(--accent-dd);display:flex;align-items:center;gap:5px;}
+.free-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.free-chip{padding:5px 12px;border-radius:20px;border:1.5px solid #F0BBA0;background:#fff;cursor:pointer;font-size:12px;font-weight:500;color:var(--accent-d);transition:all 0.13s;}
+.free-chip:hover{border-color:var(--accent);background:var(--accent-l);}
+.free-chip.on{border-color:var(--accent);background:var(--accent);color:#fff;}
+
+/* dressing */
+.dressing-wrap{background:#FEFCE8;border:0.5px solid #FDE68A;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.dressing-lbl{font-size:11px;font-weight:600;color:#92400E;display:flex;align-items:center;gap:5px;}
+.dressing-chip{padding:5px 12px;border-radius:20px;border:1.5px solid #FDE68A;background:#fff;cursor:pointer;font-size:12px;font-weight:500;color:#78350F;transition:all 0.13s;}
+.dressing-chip:hover{border-color:#F59E0B;background:#FEF3C7;}
+.dressing-chip.on{border-color:#F59E0B;background:#F59E0B;color:#fff;}
+
+/* remove ingredients */
+.remove-wrap{background:#F0F9FF;border:0.5px solid #BAE6FD;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.remove-lbl{font-size:11px;font-weight:600;color:#0C4A6E;display:flex;align-items:center;gap:5px;}
+.remove-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.remove-chip{padding:5px 12px;border-radius:20px;border:1.5px solid #BAE6FD;background:#fff;cursor:pointer;font-size:12px;font-weight:500;color:#0369A1;transition:all 0.13s;}
+.remove-chip:hover{border-color:#7DD3FC;background:#E0F2FE;}
+.remove-chip.on{border-color:#EF4444;background:#FEE2E2;color:#991B1B;text-decoration:line-through;}
+
+/* extras */
+.extras-group{display:flex;flex-direction:column;gap:6px;}
+.eg-title{font-size:11px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:4px;}
+.extras-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.extra-chip{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg2);cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);transition:all 0.13s;display:flex;align-items:center;gap:5px;}
+.extra-chip:hover{border-color:var(--accent);background:var(--accent-l);color:var(--accent-dd);}
+.extra-chip.on{border-color:#16A34A;background:#DCFCE7;color:#14532D;}
+.extra-chip .ep{font-size:10px;color:var(--text3);font-weight:400;}
+.extra-chip.on .ep{color:#16A34A;}
+
+/* note */
+.note-inp{width:100%;border:0.5px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;color:var(--text1);background:var(--bg2);outline:none;resize:none;line-height:1.5;}
+.note-inp:focus{border-color:var(--accent);}
+.note-inp::placeholder{color:var(--text3);}
+
+/* manual extra */
+.manual-extra-wrap{background:#F0FDF4;border:0.5px solid #BBF7D0;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.manual-extra-lbl{font-size:11px;font-weight:600;color:#14532D;display:flex;align-items:center;gap:5px;}
+.manual-extra-row{display:flex;gap:7px;align-items:center;}
+.manual-extra-name{flex:1;border:0.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;color:var(--text1);background:var(--bg1);outline:none;}
+.manual-extra-name:focus{border-color:#16A34A;}
+.manual-extra-price{width:80px;border:0.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;color:var(--text1);background:var(--bg1);outline:none;text-align:center;}
+.manual-extra-price:focus{border-color:#16A34A;}
+.manual-add-btn{padding:7px 12px;border-radius:8px;border:none;background:#16A34A;color:#fff;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.manual-add-btn:hover{background:#15803D;}
+.manual-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.manual-tag{padding:5px 10px;border-radius:20px;border:1.5px solid #16A34A;background:#DCFCE7;color:#14532D;font-size:12px;font-weight:500;display:flex;align-items:center;gap:5px;}
+.manual-tag .mt-price{font-size:10px;color:#16A34A;}
+.manual-tag .mt-rm{border:none;background:none;cursor:pointer;color:#16A34A;font-size:13px;padding:0;display:flex;align-items:center;line-height:1;}
+
+/* ═══════════════════════════════════════════
+   PRINT — Full A6 (105×148mm)
+   Epson WF-M5299 · Max space usage
+   ═══════════════════════════════════════════ */
+@page{
+  size:105mm 148mm;
+  margin:3mm 3mm 3mm 3mm;
+}
+@media print{
+  *{
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+    color-adjust:exact!important;
+    box-sizing:border-box!important;
+  }
+  html,body{
+    width:99mm!important;
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+    font-family:Arial,Helvetica,sans-serif!important;
+    font-size:7.5pt!important;
+    color:#000!important;
+    line-height:1.25!important;
+  }
+
+  /* ── HIDE UI ── */
+  .app{display:block!important;width:99mm!important;height:auto!important;border:none!important;box-shadow:none!important;background:#fff!important;}
+  .sb,.topbar,.ord-top,.pg0-foot,.inv-foot,.pgrp,.cart-side,.prod-search,.modal-overlay,.inv-addr-block:not(.show){display:none!important;}
+  .main{display:block!important;width:99mm!important;height:auto!important;overflow:visible!important;}
+  .page{display:none!important;}
+  #pg2{display:block!important;height:auto!important;overflow:visible!important;width:99mm!important;}
+  .inv-body{display:block!important;height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;}
+
+  /* ── LIEFERN ADDRESS BLOCK ── */
+  .inv-addr-block{
+    display:flex!important;
+    flex-direction:column!important;
+    gap:0.5mm!important;
+    border:0.5px solid #000!important;
+    padding:1.5mm 2mm!important;
+    margin-bottom:1.5mm!important;
+    background:#efefef!important;
+    width:99mm!important;
+  }
+  .ia-row{
+    display:flex!important;
+    gap:3px!important;
+    font-size:7pt!important;
+    color:#000!important;
+    align-items:flex-start!important;
+    line-height:1.3!important;
+  }
+  .ia-row i{display:none!important;}
+
+  /* ── FREI TEXT ── */
+  .ft-inv-block{
+    display:block!important;
+    border:0.5px solid #000!important;
+    padding:1.5mm 2mm!important;
+    margin-bottom:1.5mm!important;
+    background:#efefef!important;
+    width:99mm!important;
+  }
+  .ft-inv-lbl{font-size:5.5pt!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:0.3px!important;margin-bottom:1px!important;}
+  .ft-inv-txt{font-size:7.5pt!important;line-height:1.3!important;white-space:pre-wrap!important;word-break:break-word!important;}
+
+  /* ── RECEIPT CARD ── */
+  .rc{
+    display:block!important;
+    border:0.5px solid #000!important;
+    border-radius:0!important;
+    width:99mm!important;
+    margin-bottom:1.5mm!important;
+  }
+
+  /* header */
+  .rc-head{
+    display:flex!important;
+    justify-content:space-between!important;
+    align-items:center!important;
+    padding:1.5mm 2mm!important;
+    border-bottom:0.5px solid #000!important;
+    background:#222!important;
+  }
+  .rc-name{
+    font-size:8.5pt!important;
+    font-weight:700!important;
+    color:#fff!important;
+    letter-spacing:0.2px!important;
+  }
+  .rc-name i{display:none!important;}
+  .rc-no{
+    font-size:7pt!important;
+    font-weight:700!important;
+    color:#fff!important;
+    background:transparent!important;
+    border:0.5px solid #fff!important;
+    padding:0.5px 4px!important;
+    border-radius:2px!important;
+  }
+
+  /* meta row */
+  .rc-meta{
+    display:grid!important;
+    grid-template-columns:1fr 1fr 1fr!important;
+    border-bottom:0.5px solid #000!important;
+    background:#f5f5f5!important;
+  }
+  .mc{padding:1mm 2mm!important;border-right:0.5px solid #000!important;}
+  .mc:last-child{border-right:none!important;}
+  .mc-l{
+    font-size:5pt!important;
+    font-weight:700!important;
+    text-transform:uppercase!important;
+    letter-spacing:0.3px!important;
+    color:#555!important;
+    margin-bottom:0.5px!important;
+  }
+  .mc-v{font-size:7.5pt!important;font-weight:700!important;color:#000!important;}
+
+  /* items table */
+  .inv-t{width:99mm!important;border-collapse:collapse!important;table-layout:fixed!important;}
+  .inv-t colgroup{display:none!important;}
+  .inv-t th{
+    font-size:5.5pt!important;
+    font-weight:700!important;
+    text-transform:uppercase!important;
+    letter-spacing:0.3px!important;
+    padding:1mm 1.5mm!important;
+    background:#ddd!important;
+    border-bottom:0.5px solid #000!important;
+    color:#000!important;
+  }
+  .inv-t th:nth-child(1){width:45%!important;text-align:left!important;}
+  .inv-t th:nth-child(2){width:10%!important;text-align:center!important;}
+  .inv-t th:nth-child(3){width:22%!important;text-align:right!important;}
+  .inv-t th:nth-child(4){width:23%!important;text-align:right!important;}
+  .inv-t td{
+    font-size:7pt!important;
+    color:#000!important;
+    padding:1mm 1.5mm!important;
+    border-bottom:0.3px solid #ccc!important;
+    vertical-align:top!important;
+    word-break:break-word!important;
+    line-height:1.3!important;
+  }
+  .inv-t td:nth-child(1){width:45%!important;text-align:left!important;}
+  .inv-t td:nth-child(2){width:10%!important;text-align:center!important;}
+  .inv-t td:nth-child(3){width:22%!important;text-align:right!important;}
+  .inv-t td:nth-child(4){width:23%!important;text-align:right!important;font-weight:700!important;}
+  .inv-t tr:last-child td{border-bottom:none!important;}
+  .inv-t tr:nth-child(even) td{background:#f9f9f9!important;}
+  .qb{
+    display:inline-block!important;
+    width:13px!important;height:13px!important;
+    border-radius:50%!important;
+    background:#ccc!important;
+    color:#000!important;
+    text-align:center!important;
+    line-height:13px!important;
+    font-size:6pt!important;
+    font-weight:700!important;
+  }
+
+  /* totals */
+  .tots{
+    border-top:0.5px solid #000!important;
+    padding:1.5mm 2mm!important;
+    display:block!important;
+    background:#fff!important;
+  }
+  .trow{
+    display:flex!important;
+    justify-content:space-between!important;
+    font-size:7pt!important;
+    color:#000!important;
+    padding:0.3mm 0!important;
+    border-bottom:0.3px solid #e0e0e0!important;
+  }
+  .trow:last-child{border-bottom:none!important;}
+  .trow.gd{
+    font-size:10pt!important;
+    font-weight:700!important;
+    color:#000!important;
+    border-top:0.8px solid #000!important;
+    border-bottom:none!important;
+    padding-top:1.5mm!important;
+    margin-top:1mm!important;
+  }
+  .trow.gd span:last-child{font-size:11pt!important;}
+
+  /* note */
+  .note-s{
+    border:0.5px dashed #666!important;
+    padding:1.5mm 2mm!important;
+    margin-top:1.5mm!important;
+    background:#fafafa!important;
+    width:99mm!important;
+  }
+  .note-s .nl{
+    font-size:5.5pt!important;font-weight:700!important;
+    text-transform:uppercase!important;letter-spacing:0.3px!important;
+    color:#555!important;margin-bottom:0.5px!important;
+  }
+  .note-s .nt{font-size:7pt!important;color:#000!important;line-height:1.3!important;}
+
+  /* footer */
+  #pg2::after{
+    content:'Vielen Dank!';
+    display:block;
+    text-align:center;
+    font-size:7pt;
+    font-style:italic;
+    color:#888;
+    margin-top:2mm;
+    padding-top:1mm;
+    border-top:0.3px solid #ccc;
+  }
+
+  .rc,.inv-addr-block,.ft-inv-block,.note-s{page-break-inside:avoid;}
+  .rc{page-break-after:auto;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sb">
+    <div class="sb-logo"><i class="ti ti-tools-kitchen-2"></i></div>
+    <button class="sb-btn active" onclick="go(0,this)"><i class="ti ti-home"></i><span>Start</span></button>
+    <button class="sb-btn" onclick="go(1,this)"><i class="ti ti-shopping-bag"></i><span>Order</span><span class="cart-badge" id="cart-badge">0</span></button>
+    <div class="sb-sep"></div>
+    <button class="sb-btn" onclick="go(2,this)"><i class="ti ti-receipt"></i><span>Rechnung</span></button>
+    <div class="sb-spacer"></div>
+    <button class="sb-btn" onclick="go(3,this)"><i class="ti ti-settings"></i><span>Setup</span></button>
+  </div>
+
+  <div class="main">
+
+    <!-- ══ PAGE 0: HOME ══ -->
+    <div class="page active" id="pg0">
+      <div class="topbar">
+        <div class="tb-ic"><i class="ti ti-home"></i></div>
+        <h2>Neue Bestellung</h2>
+        <div class="tb-end"><span style="font-size:11px;color:var(--text3);" id="hw-time"></span></div>
+      </div>
+      <div class="pg0-body">
+        <div>
+          <div class="sec-ttl">Bestellart wählen</div>
+          <div class="type-grid">
+            <div class="tc sel" onclick="selT(this,'Liefern')">
+              <div class="tc-chk"><i class="ti ti-check"></i></div>
+              <div class="tc-ic" style="background:var(--accent-l);"><i class="ti ti-bike" style="color:var(--accent);"></i></div>
+              <div><div class="tc-name">Liefern</div><div class="tc-sub">Lieferung nach Hause</div></div>
+            </div>
+            <div class="tc" onclick="selT(this,'Abholen')">
+              <div class="tc-chk"><i class="ti ti-check"></i></div>
+              <div class="tc-ic" style="background:#E1F5EE;"><i class="ti ti-shopping-bag" style="color:#0F6E56;"></i></div>
+              <div><div class="tc-name">Abholen</div><div class="tc-sub">Abholung im Restaurant</div></div>
+            </div>
+            <div class="tc" onclick="selT(this,'Hier Essen')">
+              <div class="tc-chk"><i class="ti ti-check"></i></div>
+              <div class="tc-ic" style="background:#E6F1FB;"><i class="ti ti-armchair" style="color:#185FA5;"></i></div>
+              <div><div class="tc-name">Hier Essen</div><div class="tc-sub">Tisch im Restaurant</div></div>
+            </div>
+            <div class="tc" onclick="selT(this,'Frei Text')">
+              <div class="tc-chk"><i class="ti ti-check"></i></div>
+              <div class="tc-ic" style="background:#EEEDFE;"><i class="ti ti-pencil" style="color:#534AB7;"></i></div>
+              <div><div class="tc-name">Frei Text</div><div class="tc-sub">Direkt drucken</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIEFERN -->
+        <div class="info-panel orange show" id="liefern-panel">
+          <div class="panel-head">
+            <div class="ph-l"><i class="ti ti-bike"></i><span>Lieferdetails</span></div>
+            <span id="sofort-badge" style="font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:4px;"><i class="ti ti-bolt" style="font-size:11px;"></i>Sofort</span>
+          </div>
+          <div class="panel-body">
+            <div class="f-grid">
+              <div class="f-row"><span class="f-lbl">Name *</span><input class="f-inp" id="l-name" type="text" placeholder="Kundenname…" oninput="updateLiefSum()"/></div>
+              <div class="f-row"><span class="f-lbl">Telefon *</span><input class="f-inp" id="l-phone" type="tel" placeholder="+49 …" oninput="updateLiefSum()"/></div>
+            </div>
+            <div class="divider"></div>
+            <div class="f-row">
+              <span class="f-lbl">Lieferadresse</span>
+              <div class="mode-toggle">
+                <button class="mode-btn on" id="l-auto" onclick="setAddrMode('auto')"><i class="ti ti-map-pin"></i>Stadt aus Liste</button>
+                <button class="mode-btn" id="l-manual" onclick="setAddrMode('manual')"><i class="ti ti-pencil"></i>Manuell eingeben</button>
+              </div>
+            </div>
+            <div id="addr-auto" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="chip city-chip" id="city-chip">
+                <i class="ti ti-map-pin" style="font-size:14px;color:var(--accent);flex-shrink:0;"></i>
+                <span class="chip-name" id="chip-city-name">—</span>
+                <button class="chip-x" onclick="clearCity()"><i class="ti ti-x"></i></button>
+              </div>
+              <div class="dd-wrap" id="city-sw">
+                <i class="ti ti-search dd-icon"></i>
+                <input class="f-inp dd-inp" id="city-inp" type="text" placeholder="Stadt suchen…" oninput="onCityInput()" onfocus="openCityDD()" autocomplete="off"/>
+                <div class="dropdown" id="city-dd"></div>
+              </div>
+              <div class="chip street-chip" id="street-chip" style="display:none;">
+                <i class="ti ti-road" style="font-size:14px;color:#185FA5;flex-shrink:0;"></i>
+                <span class="chip-name" id="chip-street-name">—</span>
+                <button class="chip-x" onclick="clearStreet()"><i class="ti ti-x"></i></button>
+              </div>
+              <div class="addr-grid" id="street-row" style="display:none;">
+                <div style="position:relative;">
+                  <i class="ti ti-road dd-icon"></i>
+                  <input class="f-inp dd-inp" id="street-inp" type="text" placeholder="Straße suchen…" oninput="onStreetInput()" onfocus="openStreetDD()" autocomplete="off"/>
+                  <div class="dropdown" id="street-dd"></div>
+                </div>
+                <div class="f-row">
+                  <span class="f-lbl">Haus-Nr. *</span>
+                  <input class="f-inp" id="l-house" type="text" placeholder="Nr." oninput="updateLiefSum()"/>
+                </div>
+              </div>
+              <div class="f-row" id="house-row" style="display:none;">
+                <span class="f-lbl">Haus-Nr. *</span>
+                <input class="f-inp" id="l-house2" type="text" placeholder="Nr." oninput="updateLiefSum()"/>
+              </div>
+            </div>
+            <div id="addr-manual" style="display:none;flex-direction:column;gap:9px;">
+              <div class="f-row"><span class="f-lbl">Stadt / PLZ</span><input class="f-inp" id="m-city" type="text" placeholder="z. B. Emlichheim" oninput="updateLiefSum()"/></div>
+              <div class="addr-grid">
+                <div class="f-row"><span class="f-lbl">Straße *</span><input class="f-inp" id="m-street" type="text" placeholder="Straßenname…" oninput="updateLiefSum()"/></div>
+                <div class="f-row"><span class="f-lbl">Haus-Nr. *</span><input class="f-inp" id="m-house" type="text" placeholder="Nr." oninput="updateLiefSum()"/></div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="f-row">
+              <span class="f-lbl">Lieferzeit</span>
+              <div class="time-opts">
+                <button class="t-opt on" onclick="selLiefTime(this,'sofort')"><i class="ti ti-bolt"></i>Sofort</button>
+                <button class="t-opt" onclick="selLiefTime(this,'uhrzeit')"><i class="ti ti-clock"></i>Uhrzeit wählen</button>
+              </div>
+              <div class="t-sel-wrap" id="lief-picker">
+                <select class="t-sel" id="lh" onchange="updateLiefSum()"></select>
+                <span style="font-size:16px;font-weight:500;color:var(--text2);">:</span>
+                <select class="t-sel" id="lm" onchange="updateLiefSum()"></select>
+                <span style="font-size:12px;color:var(--text2);">Uhr</span>
+              </div>
+            </div>
+            <div class="sum-strip" id="lief-sum">
+              <div class="sum-row" id="ls-name" style="display:none;"><i class="ti ti-user"></i><span id="ls-name-txt"></span></div>
+              <div class="sum-row" id="ls-phone" style="display:none;"><i class="ti ti-phone"></i><span id="ls-phone-txt"></span></div>
+              <div class="sum-row" id="ls-addr" style="display:none;"><i class="ti ti-map-pin"></i><span id="ls-addr-txt"></span></div>
+              <div class="sum-row"><i class="ti ti-clock"></i><span id="ls-time-txt">Sofort</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABHOLEN -->
+        <div class="info-panel green" id="abholen-panel">
+          <div class="panel-head"><div class="ph-l"><i class="ti ti-shopping-bag"></i><span>Abholdetails</span></div></div>
+          <div class="panel-body">
+            <div class="f-grid">
+              <div class="f-row"><span class="f-lbl">Name</span><input class="f-inp" type="text" placeholder="Kundenname…"/></div>
+              <div class="f-row"><span class="f-lbl">Telefon</span><input class="f-inp" type="tel" placeholder="+49 …"/></div>
+            </div>
+            <div class="f-row">
+              <span class="f-lbl">Abholzeit</span>
+              <div class="time-opts">
+                <button class="t-opt on" onclick="selAbhTime(this,'sofort')"><i class="ti ti-bolt"></i>Sofort</button>
+                <button class="t-opt" onclick="selAbhTime(this,'uhrzeit')"><i class="ti ti-clock"></i>Uhrzeit</button>
+              </div>
+              <div class="t-sel-wrap" id="abh-picker">
+                <select class="t-sel" id="ah"></select>
+                <span style="font-size:16px;font-weight:500;color:var(--text2);">:</span>
+                <select class="t-sel" id="am"></select>
+                <span style="font-size:12px;color:var(--text2);">Uhr</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HIER ESSEN -->
+        <div class="info-panel blue" id="he-panel">
+          <div class="panel-head"><div class="ph-l"><i class="ti ti-armchair"></i><span>Tischdetails</span></div></div>
+          <div class="panel-body">
+            <div class="f-row"><span class="f-lbl">Tischnummer wählen</span><div class="tbl-grid" id="tbl-grid"></div></div>
+            <div class="f-row" style="margin-top:4px;"><span class="f-lbl">Oder manuell</span><input class="f-inp" type="number" id="tbl-manual" placeholder="Tischnummer…" min="1" oninput="onTblManual()"/></div>
+          </div>
+        </div>
+
+        <!-- FREI TEXT -->
+        <div class="info-panel purple" id="ft-panel">
+          <div class="panel-head">
+            <div class="ph-l"><i class="ti ti-pencil"></i><span>Frei Text — sofort auf Rechnung drucken</span></div>
+            <span style="font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;background:#EEEDFE;color:#3C3489;border:0.5px solid #CECBF6;display:inline-flex;align-items:center;gap:4px;"><i class="ti ti-printer" style="font-size:11px;"></i>Sofortdruck</span>
+          </div>
+          <div class="panel-body">
+            <textarea class="ft-area" id="ft-area" placeholder="Text einfügen oder tippen…&#10;z. B. kopierte Bestellung aus WhatsApp." oninput="onFT()"></textarea>
+            <div class="ft-bar">
+              <span class="ft-count" id="ft-count">0 Zeichen</span>
+              <button class="btn btn-ghost btn-sm" onclick="clearFT()"><i class="ti ti-trash"></i>Leeren</button>
+              <button class="btn btn-p btn-sm" onclick="printFT()"><i class="ti ti-printer"></i>Drucken</button>
+            </div>
+            <div class="ft-prev" id="ft-prev">
+              <div class="ft-prev-lbl">Vorschau Rechnung</div>
+              <div class="ft-prev-txt" id="ft-prev-txt"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="note-sec">
+          <div class="sec-ttl">Anmerkung</div>
+          <div class="note-wrap"><textarea id="gen-note" placeholder="Sonderwünsche, Allergien…"></textarea></div>
+        </div>
+      </div>
+      <div class="pg0-foot">
+        <span class="foot-lbl">Bestellart: <strong id="sel-lbl">Liefern</strong></span>
+        <div style="display:flex;gap:7px;">
+          <button class="btn btn-p" id="go-inv-btn" style="display:none;" onclick="goInv()"><i class="ti ti-printer"></i>Drucken</button>
+          <button class="btn btn-p" id="go-ord-btn" onclick="go(1,document.querySelectorAll('.sb-btn')[1])"><i class="ti ti-arrow-right"></i>Zu Bestellungen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 1: ORDERS ══ -->
+    <div class="page" id="pg1">
+      <div class="ord-top">
+        <div class="ord-row">
+          <div class="tb-ic"><i class="ti ti-shopping-bag"></i></div>
+          <h2>Bestellungen</h2>
+          <span class="cat-badge" id="cat-lbl">Kebap Rollen</span>
+          <div style="margin-left:auto;display:flex;gap:6px;">
+            <button class="btn btn-p btn-sm" onclick="go(2,document.querySelectorAll('.sb-btn')[2])"><i class="ti ti-receipt"></i>Rechnung</button>
+          </div>
+        </div>
+        <div class="cats-g" id="cats-g"></div>
+      </div>
+      <div class="ord-content">
+        <div class="products-wrap">
+          <div class="prod-search">
+            <div class="prod-search-wrap">
+              <i class="ti ti-search"></i>
+              <input type="text" id="prod-search-inp" placeholder="Artikel suchen…" oninput="buildProducts()"/>
+            </div>
+          </div>
+          <div class="products-area" id="products-area"><div class="prod-empty"><i class="ti ti-tools-kitchen-2"></i><p>Kategorie wählen</p></div></div>
+        </div>
+        <div class="cart-side">
+          <div class="cart-head"><span>Warenkorb</span><button class="cart-clear" onclick="clearCart()">Leeren</button></div>
+          <div class="cart-items" id="cart-items"><div class="cart-empty-s"><i class="ti ti-shopping-cart"></i><p>Noch leer</p></div></div>
+          <div class="cart-foot">
+            <div class="cart-tot"><span>Zwischensumme</span><span id="sub-t">0,00 €</span></div>
+
+            <div class="cart-tot big"><span>Gesamt</span><span id="grand-t">0,00 €</span></div>
+            <button class="btn btn-p" style="width:100%;justify-content:center;" onclick="go(2,document.querySelectorAll('.sb-btn')[2])"><i class="ti ti-receipt"></i>Zur Rechnung</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 2: INVOICE ══ -->
+    <div class="page" id="pg2">
+      <div class="topbar">
+        <div class="tb-ic"><i class="ti ti-receipt"></i></div>
+        <h2>Rechnung</h2>
+        <div class="tb-end">
+          <div class="pgrp" id="inv-pills">
+            <button class="pgll on" onclick="selP(this)">Liefern</button>
+            <button class="pgll" onclick="selP(this)">Abholen</button>
+            <button class="pgll" onclick="selP(this)">Hier Essen</button>
+          </div>
+        </div>
+      </div>
+      <div class="inv-body">
+        <div class="ft-inv-block" id="ft-inv"><div class="ft-inv-lbl">Frei Text Bestellung</div><div class="ft-inv-txt" id="ft-inv-txt"></div></div>
+        <div class="inv-addr-block" id="inv-addr">
+          <div class="ia-row" id="ia-type-r"><i class="ti ti-tag"></i><span id="ia-type-lbl" style="font-weight:600;"></span></div>
+          <div class="ia-row" id="ia-name-r" style="display:none;"><i class="ti ti-user"></i><span id="ia-name"></span></div>
+          <div class="ia-row" id="ia-phone-r" style="display:none;"><i class="ti ti-phone"></i><span id="ia-phone"></span></div>
+          <div class="ia-row" id="ia-addr-r" style="display:none;"><i class="ti ti-map-pin"></i><span id="ia-addr"></span></div>
+          <div class="ia-row" id="ia-tisch-r" style="display:none;"><i class="ti ti-armchair"></i><span id="ia-tisch"></span></div>
+          <div class="ia-row"><i class="ti ti-clock"></i><span id="ia-time">Sofort</span></div>
+        </div>
+        <div class="rc" id="rc-main">
+          <div class="rc-head">
+            <span class="rc-name"><i class="ti ti-tools-kitchen-2"></i><span id="resto-name">Restaurant Emlichheim</span></span>
+            <span class="rc-no">Nr. #<span id="inv-no">2048</span></span>
+          </div>
+          <div class="rc-meta">
+            <div class="mc"><div class="mc-l">Datum</div><div class="mc-v" id="inv-d">—</div></div>
+            <div class="mc"><div class="mc-l">Uhrzeit</div><div class="mc-v" id="inv-t">—</div></div>
+            <div class="mc"><div class="mc-l">Bestellart</div><div class="mc-v" id="inv-tp">Liefern</div></div>
+          </div>
+          <table class="inv-t">
+            <thead><tr><th style="width:44%">Artikel</th><th style="width:12%">Menge</th><th style="width:22%">Einzelpreis</th><th style="width:22%">Gesamt</th></tr></thead>
+            <tbody id="inv-rows"><tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text3);font-size:13px;">Warenkorb ist leer</td></tr></tbody>
+          </table>
+          <div class="tots">
+            <div class="trow"><span>Zwischensumme</span><span id="inv-sub">0,00 €</span></div>
+
+            <div class="trow"><span>Liefergebühr</span><span id="inv-del">2,00 €</span></div>
+            <div class="trow gd"><span>Gesamtbetrag</span><span id="inv-total">2,00 €</span></div>
+          </div>
+        </div>
+        <div class="note-s" id="note-strip"><div class="nl">Anmerkung</div><div class="nt" id="note-txt">—</div></div>
+      </div>
+      <div class="inv-foot">
+        <button class="btn btn-del"><i class="ti ti-trash"></i>Stornieren</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-ghost"><i class="ti ti-download"></i>PDF</button>
+        <button class="btn btn-ghost"><i class="ti ti-share"></i>Teilen</button>
+        <button class="btn btn-p" onclick="window.print()"><i class="ti ti-printer"></i>Drucken</button>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 3: SETTINGS ══ -->
+    <div class="page" id="pg3">
+      <div class="topbar">
+        <div class="tb-ic"><i class="ti ti-settings"></i></div>
+        <h2>Einstellungen</h2>
+        <div class="tb-end"><button class="btn btn-p btn-sm"><i class="ti ti-check"></i>Speichern</button></div>
+      </div>
+      <div class="set-body">
+        <div class="sc">
+          <div class="sc-ttl">Restaurant</div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Name</span><span class="sr-dsc">Restaurantname</span></div><input class="si" id="set-name" value="Restaurant Emlichheim" oninput="document.getElementById('resto-name').textContent=this.value"/></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Adresse</span></div><input class="si" value="Hauptstraße 1, 49824 Emlichheim"/></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Telefon</span></div><input class="si" value="+49 5943 123456"/></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ttl">Rechnung & Lieferung</div>
+
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Liefergebühr</span></div><input class="si" value="2,00 €" style="width:76px"/></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Automatisch drucken</span><span class="sr-dsc">Nach Abschluss</span></div><div class="tgl" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ttl">Bestellarten</div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Liefern</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Abholen</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Hier Essen</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Frei Text</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ttl">Liefergebiete</div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Emlichheim</span><span class="sr-dsc">49824</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Ringe</span><span class="sr-dsc">49824</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Hoogstede</span><span class="sr-dsc">49846</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Wilsum</span><span class="sr-dsc">49849</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Schoonebeek</span><span class="sr-dsc">7943 EJ</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sr"><div class="sr-l"><span class="sr-lbl">Laar</span><span class="sr-dsc">49824</span></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="mid" id="modal-id"></span>
+        <span class="mname" id="modal-name"></span>
+        <span class="modal-desc" id="modal-desc"></span>
+      </div>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <div class="modal-total-wrap">
+        <span class="modal-total-lbl">Gesamtpreis</span>
+        <span class="modal-total" id="modal-total">0,00 €</span>
+      </div>
+      <button class="btn btn-p" style="padding:10px 22px;font-size:14px;" onclick="addToCartFromModal()">
+        <i class="ti ti-shopping-cart"></i> In den Warenkorb
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// ADDRESS DATA
+// ════════════════════════════════════════════════════════
+const ADDR_DATA={
+  "Emlichheim":["Aaltien-Bennink-Straße","Aatalstraße","Am Bahnhof","Am Esch","Am Grenzlandheim","Am Kanal","Am Neuland","Amselstraße","Anne-Frank-Straße","Asternstraße","Bachstraße","Bahnhofstraße","Beethovenstraße","Berliner Straße","Birkenstraße","Bogenstraße","Bonhoefferstraße","Borggrevenkamp","Botterdiek","Bremarkt","Breslauer Straße","Brunstraße","Buchenstraße","Carl-Zeiss-Straße","Coevordener Straße","Dahlienstraße","Danziger Straße","Deichweg","Deterskamp","Dorfstraße","Drosselstraße","Echtelerstraße","Egerländer Weg","Eichenstraße","Emslandstraße","Erlenstraße","Finkenstraße","Friedhofsweg","Friedrich-Kottemann-Straße","Fuchsienstraße","Hauptstraße","Industriestraße","Kasinoweg","Kastanienstraße","Kirchstraße","Mühlenstraße","Rosenstraße","Rathausstraße","Sandhook","Schulweg","Tannenstraße","Tulpenstraße","Ulmenstraße","Vechtetalstraße","Grenzweg","Eschebrügge","Kartbahn","Hahnenberg","Hahnenberger Diek"],
+  "Ringe":["Aatalstraße","Aaweg","Am Eekenberg","Am Falkenberg","Am Olden Slag","Am Paradies","Am Timpen","Bahnweg","Birger-Forell-Straße","Birkhahnweg","Blickdiek","Blickstege","Bogenstraße","Bolsenstraße","Brookdiek","Brookstraße","Emlichheimer Straße","Emslandstraße","Feldweg","Goorstraße","Großringer Straße","Hauptstraße","Heideweg","Herrnhuter Ring","Hollweg","Kanalstraße","Kastanienweg","Lindenallee","Meppener Straße","Neulandstraße","Raiffeisenstraße","Rosenstraße","Schulweg","Tannenweg","Tulpenstraße","Vechteweg","Zinzendorfplatz","Zollhausstraße","Zum Feuerwehrhaus"],
+  "Hoogstede":["Ahornstraße","Am Bahnhof","Am Bruchgraben","Am Hamberg","Am Kanal","Am Sportplatz","Bachstraße","Bahnhofstraße","Beethovenstraße","Berliner Straße","Birkenstraße","Breslauer Straße","Buchenstraße","Deichweg","Dorfstraße","Eichenstraße","Erlenstraße","Feldstraße","Friedrichstraße","Gartenstraße","Hauptstraße","Heideweg","Kirchstraße","Lindenstraße","Mühlenstraße","Mühlenweg","Oststraße","Poststraße","Raiffeisenstraße","Ringstraße","Rosenstraße","Schulstraße","Waldstraße","Zur Friedenseiche","Haferkamp","Vechtedamm","Molkereistraße"],
+  "Wilsum":["Ahornstraße","Am Fertenbach","Am Friedhof","Am Friesenbach","Am Geelkamp","Am Goldberg","Bachstraße","Beethovenstraße","Birkenstraße","Breslauer Straße","Buchenstraße","Deichweg","Dorfstraße","Eichenstraße","Erlenstraße","Feldstraße","Friedrichstraße","Gartenstraße","Hauptstraße","Heideweg","Hoogsteder Straße","Kirchstraße","Lindenstraße","Mühlenstraße","Mühlenweg","Oststraße","Poststraße","Raiffeisenstraße","Ringstraße","Rosenstraße","Schulstraße","Waldstraße","Wilsumer Damm","Wilsumer Straße","Weidenstraße"],
+  "Schoonebeek":["Achterkamp","Albstraat","Andrieserf","Beatrixlaan","Beeklanden","Beekweg","Berkenlaan","Bultweg","De Bongerd","De Mente","Emmenweg","Europaweg","Hankenhofweg","Hoofdstraat","Julianalaan","Kanaalweg","Kerkstraat","Koelveenweg","Molenstraat","Nieuwediep","Noordes","Oude Rijksweg","Parallelweg","Stationsstraat","Stheemanstraat","Veldweg","Westerstraat","Zuiders"],
+  "Laar":["Aatalstraße","Am Bahndamm","Am Damm","Am Kanal","Am Schöpfwerk","Am Sportplatz","Bahnhofstraße","Birkenstraße","Bogenstraße","Boschland","Buchenstraße","Coevordener Straße","Deichweg","Dorfstraße","Eichenstraße","Emlichheimer Straße","Erlenstraße","Europark Allee","Feldstraße","Gramsbergener Straße","Hauptstraße","Industriestraße","Kanalstraße"]
+};
+const PLZ={"Emlichheim":"49824","Ringe":"49824","Hoogstede":"49846","Wilsum":"49849","Schoonebeek":"7943 EJ","Laar":"49824"};
+
+// ════════════════════════════════════════════════════════
+// MENU DATA
+// ════════════════════════════════════════════════════════
+const MENU={
+kebap:{title:'Kebap Rollen',icon:'🌯',bg:'#FAECE7',c:'#993C1D',t:'#712B13',l:'K',items:[
+{id:'01',name:'Kebap',desc:'Kebap in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:8.00,Mittel:9.50,Groß:11.00},ing:['Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['haehnchen','kebap','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'02',name:'Kebap Spezial',desc:'Kebap in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki, Käse überbacken',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Käse'],freeSauce:'tzatziki',ex:['haehnchen','kebap','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+{id:'03',name:'Kebap Hirtenkäse Spezial',desc:'Kebap in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki, Hirtenkäse überbacken',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Hirtenkäse'],freeSauce:'tzatziki',ex:['haehnchen','kebap','sucuk','cheese','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+{id:'04',name:'Hähnchen Döner',desc:'Hähnchenfleisch in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:8.00,Mittel:9.50,Groß:11.00},ing:['Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'05',name:'Hähnchen Döner Spezial',desc:'Hähnchenfleisch in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki, Käse überbacken',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Käse'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+{id:'06',name:'Kebap Mix',desc:'Kebap und Hähnchenfleisch in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:9.00,Mittel:9.50,Groß:11.00},ing:['Kebap','Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+{id:'07',name:'Chilli Cheese Kebap',isNew:true,isSpicy:true,desc:'Kebap mit Tomaten, Zwiebeln, Eisbergsalat, Goudakäse, Cheddar, Jalapeños, scharfe Chili-Cheese-Sauce und Tzatziki',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Kebap','Tomaten','Zwiebeln','Eisbergsalat','Goudakäse','Cheddar','Jalapeños','Chili-Cheese-Sauce','Tzatziki'],freeSauce:'tzatziki',ex:['haehnchen','kebap','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','tomaten','tzatziki','chili','bbq','cocktail']},
+{id:'08',name:'Türkische Pizza',desc:'Rindergehacktes in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00},ing:['Rindergehacktes','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','knoblauch','cocktail']},
+{id:'09',name:'Türkische Pizza Spezial',desc:'Rindergehacktes und Kebap in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Rindergehacktes','Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']}
+]},
+teller:{title:'Tellergerichte',icon:'🍽',bg:'#E6F1FB',c:'#378ADD',t:'#0C447C',l:'T',items:[
+{id:'10',name:'Kebap Teller',desc:'Kebap mit Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki, Pommes frites oder Brot',price:13.50,ing:['Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Pommes/Brot'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'11',name:'Kebap Teller Spezial',desc:'Kebap mit Käse überbacken, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + Pommes oder Brot',price:14.50,ing:['Kebap','Käse','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'12',name:'Hähnchen Teller',desc:'Hähnchenfleisch mit Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + Pommes oder Brot',price:13.50,ing:['Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'12a',name:'Mix Teller',desc:'Kebap und Hähnchenfleisch, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + Pommes oder Brot',price:14.00,ing:['Kebap','Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'12b',name:'King Teller',isSpicy:true,desc:'Kebap (scharf) mit Käse überbacken, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + hausgemachtes Lahmacun',price:15.00,ing:['Kebap','Käse','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Lahmacun'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'12c',name:'Chilli Cheese Kebap Teller',isNew:true,isSpicy:true,desc:'Kebap mit Chili-Cheese-Sauce und Jalapeños überbacken, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + Pommes oder Brot',price:15.00,ing:['Kebap','Chili-Cheese-Sauce','Jalapeños','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'12d',name:'Falafel Teller',isNew:true,desc:'8 Stück Falafel (Kichererbsen), frisches Pizzabrot, Salat und Knoblauchsauce',price:12.00,ing:['Falafel','Pizzabrot','Salat','Knoblauchsauce'],freeSauce:'knoblauch',saucePriceOverride:2.00,ex:['cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']}
+]},
+fladenbrot:{title:'Fladenbrot-Rollen',icon:'🫓',bg:'#FAEEDA',c:'#BA7517',t:'#633806',l:'F',items:[
+{id:'13',name:'Sucuk Rolle',desc:'Türkische Knoblauchwurst in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Remoulade, Käse überbacken',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Sucuk','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Remoulade','Käse'],freeSauce:'remoulade',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'14',name:'Thunfisch Rolle',desc:'Thunfisch in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Remoulade, Käse überbacken',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Thunfisch','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Remoulade','Käse'],freeSauce:'remoulade',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'15',name:'Schinken Rolle',desc:'Schinken in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Remoulade, Käse überbacken',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Schinken','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Remoulade','Käse'],freeSauce:'remoulade',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'16',name:'Salami Rolle',desc:'Salami in Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, Remoulade, Käse überbacken',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Salami','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Remoulade','Käse'],freeSauce:'remoulade',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'17',name:'Vegetarische Rolle',desc:'In Pizzateig, Tomaten, Weiß-/Rotkraut, Zwiebeln, Eisbergsalat, fr. Paprika, Hirtenkäse und Tzatziki',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Paprika','Hirtenkäse','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'17a',name:'Falafel Rolle',isNew:true,desc:'Falafel in Pizzateig, Tomaten, saure Gurken, Eisbergsalat, Knoblauchsauce',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Falafel','Tomaten','saure Gurken','Eisbergsalat','Knoblauchsauce'],freeSauce:'knoblauch',ex:['cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'93r',name:'Pomm-Rolle',isNew:true,desc:'In Pizzateig, Kebap, Pommes frites, Zwiebeln, Mayonnaise und Ketchup',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00},ing:['Kebap','Pommes frites','Zwiebeln','Mayonnaise','Ketchup'],freeSauce:'ketchup',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']}
+]},
+pizza:{title:'Pizza',icon:'🍕',bg:'#FCEBEB',c:'#E24B4A',t:'#791F1F',l:'P',items:[
+{id:'18',name:'Kebap Pizza',desc:'Tomatensauce, Kebap, Tomaten, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Kebap','Tomaten','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'19',name:'Hähnchen Pizza',desc:'Tomatensauce, Hähnchenfleisch, frische Paprika, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Hähnchen','Paprika','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'20',name:'Pizza Mix',desc:'Tomatensauce, Kebap, Hähnchenfleisch, Tomaten, Käse und Oregano',sizes:{Klein:9.50,Mittel:10.50,Groß:11.50,Familie:23.00},ing:['Tomatensauce','Kebap','Hähnchen','Tomaten','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'21',name:'Pizza Chef',desc:'Tomatensauce, Kebap, Knoblauchwurst, Hirtenkäse, fr. Paprika, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Knoblauchwurst','Hirtenkäse','Paprika','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'22',name:'Pizza Mammamia',desc:'Tomatensauce, Kebap, Salami, Schinken, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Salami','Schinken','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'23',name:'Pizza Phantasia',desc:'Tomatensauce, Hähnchenfleisch, Ananas, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Hähnchen','Ananas','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'24',name:'Pizza Brazil',desc:'Tomatensauce, Hähnchenfleisch, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:9.50,Mittel:10.50,Groß:11.50,Familie:23.00},ing:['Tomatensauce','Hähnchen','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'25',name:'Pizza Sucuk',desc:'Tomatensauce, Knoblauchwurst, Peperoni, Zwiebeln, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:22.00},ing:['Tomatensauce','Knoblauchwurst','Peperoni','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'26',name:'Pizza Salami',desc:'Tomatensauce, Salami, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:20.00},ing:['Tomatensauce','Salami','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'27',name:'Pizza Schinken',desc:'Tomatensauce, Schinken, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:20.00},ing:['Tomatensauce','Schinken','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'28',name:'Pizza Tonno',desc:'Tomatensauce, Thunfisch, Zwiebeln, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:22.00},ing:['Tomatensauce','Thunfisch','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'29',name:'Pizza Roma',desc:'Tomatensauce, Salami, Schinken, fr. Pilze, Käse und Oregano',sizes:{Klein:8.50,Mittel:9.50,Groß:10.50,Familie:21.00},ing:['Tomatensauce','Salami','Schinken','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'30',name:'Pizza Hawaii',desc:'Tomatensauce, Schinken, Ananas, Käse und Oregano',sizes:{Klein:7.50,Mittel:8.50,Groß:9.50,Familie:19.00},ing:['Tomatensauce','Schinken','Ananas','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'31',name:'Pizza Prescatore',desc:'Tomatensauce, Thunfisch, Zwiebeln, fr. Pilze, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Thunfisch','Zwiebeln','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'32',name:'Pizza Salami-Tonno',desc:'Tomatensauce, Salami, Thunfisch, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Salami','Thunfisch','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'33',name:'Pizza Fantastico',desc:'Tomatensauce, Salami, fr. Pilze, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Salami','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'34',name:'Pizza Malibu',desc:'Tomatensauce, Thunfisch, Ananas, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Thunfisch','Ananas','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'35p',name:'Pizza Euro',desc:'Tomatensauce, Schinken, Thunfisch, fr. Paprika, fr. Pilze, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Schinken','Thunfisch','Paprika','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'36',name:'Pizza Diabolo',isSpicy:true,desc:'Tomatensauce, Salami, fr. Pilze, fr. Paprika, Peperoni, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Salami','Pilze','Paprika','Peperoni','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'37',name:'Pizza Vesuvio',isSpicy:true,desc:'Tomatensauce, Salami, fr. Pilze, fr. Paprika, Tabasco, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Salami','Pilze','Paprika','Tabasco','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'39',name:'Pizza Royal',desc:'Tomatensauce, Schinken, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Schinken','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'40',name:'Pizza Mistaro',desc:'Tomatensauce, Schinken, Thunfisch, fr. Pilze, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Schinken','Thunfisch','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'41',name:'Pizza Casanova',desc:'Tomatensauce, Schinken, Thunfisch, fr. Pilze, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Schinken','Thunfisch','Pilze','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'42',name:'Pizza Trento',desc:'Tomatensauce, Thunfisch, Oliven, gekochtes Ei, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Thunfisch','Oliven','Ei','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'43',name:'Pizza Bolognese',desc:'Tomatensauce, Bolognese, Käse und Oregano',sizes:{Klein:7.50,Mittel:8.50,Groß:9.50,Familie:19.00},ing:['Tomatensauce','Bolognese','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'44',name:'Pizza Vierjahreszeiten',desc:'Tomatensauce, Schinken, Salami, Peperoni, gekochtes Ei, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:21.00},ing:['Tomatensauce','Schinken','Salami','Peperoni','Ei','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'45',name:'Pizza Avanti',desc:'Tomatensauce, Salami, Thunfisch, Paprika, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Salami','Thunfisch','Paprika','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'46',name:'Pizza Frutti',desc:'Tomatensauce, Meeresfrüchte, frischer Knoblauch, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Meeresfrüchte','Knoblauch','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'47',name:'Pizza Scampi',desc:'Tomatensauce, Krabben, frischer Knoblauch, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Krabben','Knoblauch','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'81',name:'Pizza Hayal',desc:'Tomatensauce, Kebap, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'82',name:'Pizza Rüya',isSpicy:true,desc:'Tomatensauce, Hähnchenfleisch, Knoblauchwurst, Jalapeños, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Hähnchen','Knoblauchwurst','Jalapeños','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'83',name:'Pizza BBQ-Kebap',desc:'Tomatensauce, Kebap, BBQ-Sauce, frische Pilze, Zwiebeln, Mais, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','BBQ-Sauce','Pilze','Zwiebeln','Mais','Käse','Oregano'],freeSauce:'bbq',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'84',name:'Pizza Deutschland',desc:'Tomatensauce, Kebap, Salami, Schinken, Knoblauchwurst, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Salami','Schinken','Knoblauchwurst','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'85',name:'Pizza Tortellini',desc:'Tomatensauce, gefüllte Tortellini in Schinken-Sahne-Sauce, Schinken, Käse und Oregano',sizes:{Groß:11.00,Familie:22.00},ing:['Tomatensauce','Tortellini','Schinken-Sahne-Sauce','Schinken','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'86',name:'Pizza Spaghetti',desc:'Tomatensauce, Fadennudeln in Rinder-Bolognese-Sauce, Käse und Oregano',sizes:{Groß:11.00,Familie:22.00},ing:['Tomatensauce','Spaghetti','Bolognese-Sauce','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'87',name:'Pizza Aslan',isNew:true,desc:'Tomatensauce, Hähnchenbruststreifen, BBQ-Sauce, Sauce Hollandaise, Zwiebeln, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Hähnchen','BBQ-Sauce','Sauce Hollandaise','Zwiebeln','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'88',name:'Pizza King',isSpicy:true,desc:'Tomatensauce, Kebap, Knoblauchwurst, fr. Pilze, fr. Paprika, Zwiebeln, Jalapeños, Hirtenkäse, Käse und Oregano',sizes:{Klein:11.00,Mittel:12.00,Groß:13.00,Familie:25.00},ing:['Tomatensauce','Kebap','Knoblauchwurst','Pilze','Paprika','Zwiebeln','Jalapeños','Hirtenkäse','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'89',name:'Pizza Sweet Chili Chicken',desc:'Tomatensauce, Hähnchenfleisch, Mais, Peperoni, fr. Paprika, Sweet-Chili-Sauce, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Hähnchen','Mais','Peperoni','Paprika','Sweet-Chili-Sauce','Käse','Oregano'],freeSauce:'sweetChili',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'90',name:'Pizza Steakhaus',desc:'Tomatensauce, Kebap, Sauce Hollandaise, Steakhouse-Pfeffer, Zwiebeln, Käse und Oregano',sizes:{Klein:9.50,Mittel:10.50,Groß:11.50,Familie:23.00},ing:['Tomatensauce','Kebap','Sauce Hollandaise','Steakhouse-Pfeffer','Zwiebeln','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'91',name:'Cheddar Dream',isSpicy:true,desc:'Tomatensauce, Kebap, Salami, rote Peperoni, Jalapeños, Zwiebeln, Cheddar- und Gouda-Käse, Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Salami','Peperoni','Jalapeños','Zwiebeln','Cheddar','Gouda','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'92',name:'Pizza Ileyna',desc:'Tomatensauce, Knoblauchwurst, Thunfisch, Sauce Hollandaise, Mais, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Knoblauchwurst','Thunfisch','Sauce Hollandaise','Mais','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'93',name:'Pizza NL',desc:'Tomatensauce, Hähnchenfleisch, Schinken, Mais, Sauce Hollandaise, Knoblauchwurst, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Hähnchen','Schinken','Mais','Sauce Hollandaise','Knoblauchwurst','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'93a',name:'Pizza Emmelkamp',isNew:true,desc:'Tomatensauce, Hähnchenbruststreifen, Mais, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Hähnchen','Mais','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+{id:'93b',name:'Pizza Chili-Cheese',isNew:true,isSpicy:true,desc:'Tomatensauce, Kebap oder Hähnchenfleisch, Chili-Cheese-Sauce, Jalapeños, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap/Hähnchen','Chili-Cheese-Sauce','Jalapeños','Käse','Oregano'],freeSauce:'chili',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']}
+]},
+veggie:{title:'Veggie Pizza',icon:'🥦',bg:'#EAF3DE',c:'#639922',t:'#27500A',l:'V',items:[
+{id:'48',name:'Pizza Margherita',desc:'Tomatensauce, Käse und Oregano',sizes:{Klein:6.00,Mittel:7.00,Groß:8.00,Familie:16.00},ing:['Tomatensauce','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'49',name:'Pizza Funghi',desc:'Tomatensauce, frische Pilze, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:19.00},ing:['Tomatensauce','Pilze','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'50',name:'Pizza Paprika',desc:'Tomatensauce, frische Paprika, Zwiebeln, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:19.00},ing:['Tomatensauce','Paprika','Zwiebeln','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'51',name:'Pizza Ananas',desc:'Tomatensauce, Ananas, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:19.00},ing:['Tomatensauce','Ananas','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'52',name:'Pizza Mozzarella',desc:'Tomatensauce, Mozzarella, fr. Tomaten, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Mozzarella','Tomaten','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'53',name:'Pizza Popeye',desc:'Tomatensauce, Spinat, Spiegelei, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Spinat','Spiegelei','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'54',name:'Pizza Peperoni',desc:'Tomatensauce, Peperoni, fr. Paprika, Zwiebeln, Käse und Oregano',sizes:{Klein:7.50,Mittel:8.50,Groß:9.50,Familie:19.00},ing:['Tomatensauce','Peperoni','Paprika','Zwiebeln','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'55',name:'Pizza Brokkoli',desc:'Tomatensauce, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'56',name:'Pizza Italia',desc:'Tomatensauce, Hirtenkäse, fr. Paprika, Zwiebeln, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Hirtenkäse','Paprika','Zwiebeln','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'57',name:'Pizza Vegetaria',desc:'Tomatensauce, fr. Paprika, fr. Tomaten, Spargel, Mais, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Paprika','Tomaten','Spargel','Mais','Zwiebeln','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+{id:'57a',name:'Pizza 4Käse',isNew:true,desc:'Tomatensauce, Hirtenkäse, Cheddar, Mozzarella, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Hirtenkäse','Cheddar','Mozzarella','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']}
+]},
+taschen:{title:'Taschenpizza',icon:'👜',bg:'#FBEAF0',c:'#D4537E',t:'#72243E',l:'Ta',items:[
+{id:'58',name:'Kebap Tasche',desc:'Tomatensauce, Kebap, Tzatziki, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00},ing:['Tomatensauce','Kebap','Tzatziki','Käse','Oregano'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'59',name:'Hähnchen Tasche',desc:'Tomatensauce, Hähnchenfleisch, Tzatziki, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00},ing:['Tomatensauce','Hähnchen','Tzatziki','Käse','Oregano'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'60',name:'Türkische Tasche',desc:'Tomatensauce, Kebap, Knoblauchwurst, Hirtenkäse, Zwiebeln, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},ing:['Tomatensauce','Kebap','Knoblauchwurst','Hirtenkäse','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'61',name:'Calzone',desc:'Tomatensauce, Salami, Schinken, Thunfisch, Spargel, fr. Pilze, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00},ing:['Tomatensauce','Salami','Schinken','Thunfisch','Spargel','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'62',name:'Mix Tasche',desc:'Tomatensauce, Kebap, Hähnchenfleisch, Tzatziki, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},ing:['Tomatensauce','Kebap','Hähnchen','Tzatziki','Käse','Oregano'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'62a',name:'Tayfun Tasche',isNew:true,isSpicy:true,desc:'Tomatensauce, Kebap, fr. Tomaten, Jalapeños, Zwiebeln, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},ing:['Tomatensauce','Kebap','Tomaten','Jalapeños','Zwiebeln','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'62b',name:'Chili Cheese Kebap Tasche',isNew:true,isSpicy:true,desc:'Tomatensauce, Kebap, Chili-Cheese-Sauce, Zwiebeln, Jalapeños, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},ing:['Tomatensauce','Kebap','Chili-Cheese-Sauce','Zwiebeln','Jalapeños','Käse','Oregano'],freeSauce:'chili',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+{id:'62c',name:'Veggie Tasche',isNew:true,desc:'Tomatensauce, Brokkoli, fr. Paprika, fr. Pilze, Mais, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},ing:['Tomatensauce','Brokkoli','Paprika','Pilze','Mais','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']}
+]},
+schnecken:{title:'Pizza-Schnecken',icon:'🐌',bg:'#EEEDFE',c:'#7F77DD',t:'#3C3489',l:'S',items:[
+{id:'95k',name:'Kebap-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Kebap','Pizzateig','Salat'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+{id:'95h',name:'Hähnchen-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Hähnchen','Pizzateig','Salat'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+{id:'95s',name:'Salami-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Salami','Pizzateig','Salat'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+{id:'95sc',name:'Schinken-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Schinken','Pizzateig','Salat'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+{id:'95t',name:'Thunfisch-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Thunfisch','Pizzateig','Salat'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+{id:'95v',name:'Vegetarische Schnecken',desc:'8 Stück mit Paprika und Mais, kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Paprika','Mais','Pizzateig','Salat'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+{id:'95m',name:'Mexico-Schnecken',isSpicy:true,desc:'8 Stück mit Jalapeños und Feta, kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Jalapeños','Feta','Pizzateig','Salat'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+{id:'95su',name:'Sucuk-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Sucuk','Pizzateig','Salat'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']}
+]},
+pommbox:{title:'Pomm-Box',icon:'🍟',bg:'#FAEEDA',c:'#EF9F27',t:'#412402',l:'Po',items:[
+{id:'35',name:'Pomm-Box',desc:'Pommes frites mit Kebap oder Hähnchenfleisch, Krautsalat, Zwiebeln und Tzatziki',sizes:{Klein:7.00,Groß:10.00},ing:['Pommes','Kebap/Hähnchen','Krautsalat','Zwiebeln','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']},
+{id:'35a',name:'Chili-Cheese-Box',isNew:true,isSpicy:true,desc:'Pommes frites mit Döner, Eisbergsalat, Chili-Cheese-Sauce, Jalapeños und Zwiebeln',sizes:{Klein:8.00,Groß:11.00},ing:['Pommes','Döner','Eisbergsalat','Chili-Cheese-Sauce','Jalapeños','Zwiebeln'],freeSauce:'chili',ex:['kebap','haehnchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']},
+{id:'35b',name:'Asia Chicken Box',isNew:true,desc:'Pommes frites mit Hähnchenfleisch, Eisbergsalat, fr. Paprika, Mais, Asia-Sauce und Mayonnaise',sizes:{Klein:8.00,Groß:11.00},ing:['Pommes','Hähnchen','Eisbergsalat','Paprika','Mais','Mayonnaise'],freeSauce:'mayo',ex:['kebap','haehnchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']},
+{id:'36b',name:'Kapsalon Kebap',desc:'Pommes frites und Kebap mit Cheddar und Goudakäse überbacken, Eisbergsalat, Knoblauchsauce',price:10.00,ing:['Pommes','Kebap','Cheddar','Gouda','Eisbergsalat','Knoblauchsauce'],freeSauce:'knoblauch',ex:['kebap','haehnchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']}
+]},
+pasta:{title:'Pasta & Auflauf',icon:'🍝',bg:'#E1F5EE',c:'#0F6E56',t:'#04342C',l:'Pa',items:[
+{id:'63',name:'Spaghetti',desc:'Fadennudeln in Rinder-Bolognese-Sauce, mit Käse überbacken',price:10.00,ing:['Spaghetti','Bolognese-Sauce','Käse'],ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'64',name:'Tortellini Spezial',desc:'Nudeln mit Thunfisch in Schinken-Sahne-Sauce, mit Käse überbacken',price:12.00,ing:['Tortellini','Thunfisch','Schinken-Sahne-Sauce','Käse'],ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'65',name:'Tortellini',desc:'In Schinken-Sahne-Sauce, mit Käse überbacken',price:10.00,ing:['Tortellini','Schinken-Sahne-Sauce','Käse'],ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'66',name:'Rigatoni Tonno',isNew:true,desc:'Mit Thunfisch in Sahne-Sauce, mit Käse überbacken',price:11.00,ing:['Rigatoni','Thunfisch','Sahne-Sauce','Käse'],ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'66a',name:'Rigatoni Pollo',isNew:true,desc:'Mit Hähnchenstreifen, Brokkoli, Paprika, Sahne-Sauce, mit Käse überbacken',price:12.00,ing:['Rigatoni','Hähnchen','Brokkoli','Paprika','Sahne-Sauce','Käse'],ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'67',name:'Rigatoni Chef',isNew:true,desc:'Mit Kebap, Zwiebeln, fr. Pilze, in Sahne-Sauce, mit Käse überbacken',price:12.00,ing:['Rigatoni','Kebap','Zwiebeln','Pilze','Sahne-Sauce','Käse'],ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'67a',name:'Brazil-Auflauf',desc:'Kartoffel-Gratin, Hähnchenfleisch, Brokkoli, Sauce Hollandaise, mit Käse überbacken',price:10.00,ing:['Kartoffel-Gratin','Hähnchen','Brokkoli','Sauce Hollandaise','Käse'],freeSauce:'hollandaise',ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'68',name:'Gemüse-Auflauf',desc:'Kartoffel-Gratin, Paprika, Brokkoli, fr. Pilze, mit Käse überbacken',price:10.00,ing:['Kartoffel-Gratin','Paprika','Brokkoli','Pilze','Käse'],ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'69',name:'Kebap-Auflauf',desc:'Kartoffel-Gratin, Kebap, fr. Pilze, Rahm-Sauce, mit Käse überbacken',price:10.00,ing:['Kartoffel-Gratin','Kebap','Pilze','Rahm-Sauce','Käse'],ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+{id:'69a',name:'Emlichheim-Auflauf',desc:'Kartoffel-Gratin, Hähnchenbruststreifen, Mais, Brokkoli, Sauce Hollandaise, mit Käse überbacken',price:10.00,ing:['Kartoffel-Gratin','Hähnchen','Mais','Brokkoli','Sauce Hollandaise','Käse'],freeSauce:'hollandaise',ex:['broetchen','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']}
+]},
+salat:{title:'Salat',icon:'🥗',bg:'#EAF3DE',c:'#3B6D11',t:'#173404',l:'Sa',items:[
+{id:'70',name:'Chefsalat',desc:'Eisbergsalat, Tomaten, Gurken, Thunfisch, Hirtenkäse und Ei',price:9.00,ing:['Eisbergsalat','Tomaten','Gurken','Thunfisch','Hirtenkäse','Ei'],freeDressing:'dressingJoghurt',ex:['broetchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'71',name:'Gemischter Salat',desc:'Eisbergsalat, Tomaten, Gurken und Zwiebeln',sizes:{Klein:4.50,Groß:7.00},ing:['Eisbergsalat','Tomaten','Gurken','Zwiebeln'],freeDressing:'dressingJoghurt',ex:['broetchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'72',name:'Thunfisch Salat',desc:'Eisbergsalat, Tomaten, Gurken und Thunfisch',price:9.00,ing:['Eisbergsalat','Tomaten','Gurken','Thunfisch'],freeDressing:'dressingJoghurt',ex:['broetchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'73',name:'Cobansalat',desc:'Eisbergsalat, Tomaten, Gurken, Hirtenkäse, Peperoni und Zwiebeln',price:8.00,ing:['Eisbergsalat','Tomaten','Gurken','Hirtenkäse','Peperoni','Zwiebeln'],freeDressing:'dressingJoghurt',ex:['broetchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'74',name:'Hähnchensalat',desc:'Eisbergsalat, Tomaten, Gurken, Hähnchenfleisch, Zwiebeln und Käse',price:10.00,ing:['Eisbergsalat','Tomaten','Gurken','Hähnchen','Zwiebeln','Käse'],freeDressing:'dressingJoghurt',ex:['broetchen','haehnchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'75',name:'Spezialsalat',desc:'Eisbergsalat, Tomaten, Gurken, fr. Paprika, Mais, Thunfisch, Schinken, Ei und Käse',price:10.00,ing:['Eisbergsalat','Tomaten','Gurken','Paprika','Mais','Thunfisch','Schinken','Ei','Käse'],freeDressing:'dressingJoghurt',ex:['broetchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'76',name:'Hirtensalat',desc:'Eisbergsalat, Tomaten, Gurken, Hirtenkäse und Oliven',price:7.50,ing:['Eisbergsalat','Tomaten','Gurken','Hirtenkäse','Oliven'],freeDressing:'dressingJoghurt',ex:['broetchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'77',name:'Thunfisch Spezialsalat',desc:'Eisbergsalat, Tomaten, Gurken, Thunfisch, Oliven, Peperoni, Zwiebeln',price:10.00,ing:['Eisbergsalat','Tomaten','Gurken','Thunfisch','Oliven','Peperoni','Zwiebeln'],freeDressing:'dressingJoghurt',ex:['broetchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'79s',name:'Fit Industry Salat',isNew:true,desc:'Eisbergsalat, Hähnchenbruststreifen, Tomaten, Gurken, Mais, fr. Paprika und Zwiebeln',price:10.00,ing:['Eisbergsalat','Hähnchen','Tomaten','Gurken','Mais','Paprika','Zwiebeln'],freeDressing:'dressingJoghurt',ex:['broetchen','haehnchen','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+{id:'89s',name:'Kebap Salat',desc:'Eisbergsalat, Tomaten, Gurken, Kebap, Zwiebeln und Käse',price:10.00,ing:['Eisbergsalat','Tomaten','Gurken','Kebap','Zwiebeln','Käse'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']}
+]},
+snacks:{title:'Snacks & Dips',icon:'🍗',bg:'#FCEBEB',c:'#A32D2D',t:'#501313',l:'Sn',items:[
+{id:'78',name:'Brot',desc:'Kleines, mittleres oder großes Brot',sizes:{Klein:1.50,Mittel:2.00,Groß:2.50},ing:['Brot'],ex:[]},
+{id:'79sn',name:'Käsebrot',desc:'Fladenbrot mit Käse überbacken',sizes:{Klein:3.00,Mittel:4.00,Groß:5.00},ing:['Fladenbrot','Käse'],ex:['cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+{id:'79a',name:"Mama's Favorite",isNew:true,isSpicy:true,desc:'Fladenbrot mit Käse überbacken, Feta, Jalapeños',sizes:{Klein:5.00,Mittel:6.00,Groß:7.00},ing:['Fladenbrot','Käse','Feta','Jalapeños'],ex:['cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+{id:'80',name:'Pizzabrötchen (6 Stück)',desc:'6 Stück Minibrötchen mit Dip',price:4.50,ing:['Minibrötchen'],ex:['tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']},
+{id:'81sn',name:'Chicken Nuggets (6 Stück)',isNew:true,desc:'6 Stück mit Dip',price:4.50,ing:['Chicken Nuggets'],ex:['tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+{id:'82sn',name:'Mozzarella Sticks (6 Stück)',isNew:true,desc:'6 Stück mit Dip',price:5.00,ing:['Mozzarella Sticks'],ex:['tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+{id:'100',name:'Pommes frites',desc:'Mit Mayo oder Ketchup',price:4.00,ing:['Pommes frites'],freeSauce:'ketchup',ex:['mayo','ketchup','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+{id:'d1',name:'Tzatziki (Dip)',desc:'',price:2.00,ing:[],ex:[]},
+{id:'d2',name:'Kräuterbutter (Dip)',desc:'',price:2.00,ing:[],ex:[]},
+{id:'d3',name:'Knoblauch (Dip)',desc:'',price:2.00,ing:[],ex:[]},
+{id:'d4',name:'Cocktailsauce (Dip)',desc:'',price:2.00,ing:[],ex:[]},
+{id:'d5',name:'Joppiesauce (Dip)',isNew:true,desc:'',price:2.00,ing:[],ex:[]},
+{id:'d6',name:'Ezme (Dip)',isNew:true,desc:'',price:3.00,ing:[],ex:[]},
+{id:'d7',name:'French Dressing (Dip)',desc:'',price:2.00,ing:[],ex:[]},
+{id:'d8',name:'Chili-Cheese-Sauce (Dip)',isNew:true,desc:'',price:2.50,ing:[],ex:[]}
+]},
+kids:{title:'Kids Menü',icon:'🧒',bg:'#FBEAF0',c:'#993556',t:'#4B1528',l:'Ki',items:[
+{id:'kids1',name:'Kids Menü',desc:'Kl. Pommes frites, Majo oder Ketchup, 4 Chicken Nuggets, Multivitamin- oder Apfelsaft, kl. Süßigkeit',price:6.50,ing:['Pommes','4 Chicken Nuggets','Saft','Süßigkeit'],ex:['ketchup','mayo']}
+]},
+getraenke:{title:'Getränke',icon:'🥤',bg:'#EEEDFE',c:'#534AB7',t:'#26215C',l:'G',items:[
+{id:'g01',name:'Cola / Cola light/Zero',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+{id:'g02',name:'Fanta',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+{id:'g03',name:'Sprite',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+{id:'g04',name:'Vitamalz',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+{id:'g05',name:'Wasser',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+{id:'g06',name:'Ayran',desc:'0,20 l',price:2.00,ing:[],ex:[]},
+{id:'g07',name:'Red Bull',desc:'0,30 l',price:3.50,ing:[],ex:[]},
+{id:'g08',name:'Fuzetea',desc:'0,33 l',price:3.50,ing:[],ex:[]},
+{id:'g09',name:'Multivitaminsaft',desc:'0,20 l',price:3.00,ing:[],ex:[]},
+{id:'g10',name:'Apfelsaft',desc:'0,20 l',price:3.00,ing:[],ex:[]},
+{id:'g11',name:'Veltins',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+{id:'g12',name:'Krombacher',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+{id:'g13',name:'Krombacher Radler',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+{id:'g14',name:'Weizen 0.5l',desc:'auch alkoholfrei',price:4.50,ing:[],ex:[]},
+{id:'g15',name:'Rotwein 0.2l',desc:'lieblich oder trocken',price:4.50,ing:[],ex:[]},
+{id:'g16',name:'Weißwein 0.2l',desc:'lieblich oder trocken',price:4.50,ing:[],ex:[]},
+{id:'g17',name:'Cola/Cola Zero (1l Flasche)',desc:'nur Außer Haus',price:4.00,ing:[],ex:[]},
+{id:'g18',name:'Fanta/Sprite (1l Flasche)',desc:'nur Außer Haus',price:4.00,ing:[],ex:[]},
+{id:'g19',name:'Rotwein (0,7l Flasche)',desc:'nur Außer Haus',price:12.00,ing:[],ex:[]},
+{id:'g20',name:'Weißwein (0,7l Flasche)',desc:'nur Außer Haus',price:12.00,ing:[],ex:[]},
+{id:'g21',name:'Café Cream',desc:'0,20 l',price:2.50,ing:[],ex:[]},
+{id:'g22',name:'Cappuccino',desc:'0,20 l',price:3.00,ing:[],ex:[]},
+{id:'g23',name:'Coffee to Go',desc:'',price:2.50,ing:[],ex:[]},
+{id:'g24',name:'Schwarzer Tee',desc:'0,20 l',price:2.50,ing:[],ex:[]},
+{id:'g25',name:'Pfefferminz Tee',desc:'0,20 l',price:2.50,ing:[],ex:[]}
+]}
+};
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let activeCat='kebap', cart=[], activeType='Liefern';
+let addrMode='auto', selCity=null, selStreet=null, liefTimeMode='sofort';
+const fmt=n=>n.toFixed(2).replace('.',',')+' €';
+const catKeys=Object.keys(MENU);
+
+// ════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════
+function go(i,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg'+i).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════════════════════
+// ORDER TYPE
+// ════════════════════════════════════════════════════════
+function selT(card,type){
+  activeType=type;
+  document.querySelectorAll('.tc').forEach(c=>c.classList.remove('sel'));
+  card.classList.add('sel');
+  document.getElementById('sel-lbl').textContent=type;
+  ['liefern-panel','abholen-panel','he-panel','ft-panel'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  const map={Liefern:'liefern-panel',Abholen:'abholen-panel','Hier Essen':'he-panel','Frei Text':'ft-panel'};
+  document.getElementById(map[type]).classList.add('show');
+  const isFT=type==='Frei Text';
+  document.getElementById('note-sec').style.display=isFT?'none':'';
+  document.getElementById('go-inv-btn').style.display=isFT?'flex':'none';
+  document.getElementById('go-ord-btn').style.display=isFT?'none':'flex';
+  document.getElementById('ft-inv').classList.toggle('show',isFT);
+  document.getElementById('rc-main').style.display=isFT?'none':'';
+  document.getElementById('inv-pills').style.display=isFT?'none':'';
+  document.getElementById('note-strip').style.display=isFT?'none':'';
+  document.getElementById('inv-addr').classList.add('show');
+  document.getElementById('ia-type-lbl').textContent=type;
+  document.getElementById('inv-tp').textContent=type;
+  // show/hide address fields based on type
+  const isLief=type==='Liefern';
+  const isHE=type==='Hier Essen';
+  const isAbh=type==='Abholen';
+  document.getElementById('ia-addr-r').style.display=isLief?'flex':'none';
+  updateInvoice();
+}
+
+// ════════════════════════════════════════════════════════
+// LIEFERN — ADDRESS
+// ════════════════════════════════════════════════════════
+function setAddrMode(mode){
+  addrMode=mode;
+  document.getElementById('l-auto').classList.toggle('on',mode==='auto');
+  document.getElementById('l-manual').classList.toggle('on',mode==='manual');
+  document.getElementById('addr-auto').style.display=mode==='auto'?'flex':'none';
+  document.getElementById('addr-manual').style.display=mode==='manual'?'flex':'none';
+  updateLiefSum();
+}
+function onCityInput(){renderCityDD(document.getElementById('city-inp').value.trim().toLowerCase());}
+function openCityDD(){renderCityDD(document.getElementById('city-inp').value.trim().toLowerCase());}
+function renderCityDD(q){
+  const dd=document.getElementById('city-dd');
+  const cities=Object.keys(ADDR_DATA);
+  const list=q?cities.filter(c=>c.toLowerCase().includes(q)):cities;
+  dd.innerHTML=list.length?list.map(c=>`<div class="dd-item" onclick="selectCity('${c}')"><i class="ti ti-map-pin"></i><span>${c}</span><span class="dd-sub">${PLZ[c]||''}</span></div>`).join(''):'<div class="dd-empty">Keine Stadt gefunden</div>';
+  dd.classList.add('open');
+}
+function selectCity(name){
+  selCity=name;selStreet=null;
+  document.getElementById('city-dd').classList.remove('open');
+  document.getElementById('city-sw').style.display='none';
+  document.getElementById('city-chip').classList.add('show');
+  document.getElementById('chip-city-name').textContent=name+' ('+PLZ[name]+')';
+  document.getElementById('street-row').style.display='grid';
+  document.getElementById('street-chip').style.display='none';
+  document.getElementById('house-row').style.display='none';
+  document.getElementById('l-house').value='';
+  document.getElementById('l-house2').value='';
+  document.getElementById('street-inp').value='';
+  updateLiefSum();
+}
+function clearCity(){
+  selCity=null;selStreet=null;
+  document.getElementById('city-chip').classList.remove('show');
+  document.getElementById('city-sw').style.display='';
+  document.getElementById('city-inp').value='';
+  document.getElementById('street-row').style.display='none';
+  document.getElementById('street-chip').style.display='none';
+  document.getElementById('house-row').style.display='none';
+  updateLiefSum();
+}
+function onStreetInput(){renderStreetDD(document.getElementById('street-inp').value.trim().toLowerCase());}
+function openStreetDD(){if(selCity)renderStreetDD(document.getElementById('street-inp').value.trim().toLowerCase());}
+function renderStreetDD(q){
+  if(!selCity)return;
+  const dd=document.getElementById('street-dd');
+  const streets=ADDR_DATA[selCity]||[];
+  const list=q?streets.filter(s=>s.toLowerCase().includes(q)):streets;
+  dd.innerHTML=list.length?list.map(s=>`<div class="dd-item" onclick="selectStreet('${s.replace(/'/g,"\\'")}')"><i class="ti ti-road"></i><span>${s}</span></div>`).join(''):'<div class="dd-empty">Keine Straße gefunden</div>';
+  dd.classList.add('open');
+}
+function selectStreet(name){
+  selStreet=name;
+  document.getElementById('street-dd').classList.remove('open');
+  document.getElementById('street-row').style.display='none';
+  document.getElementById('street-chip').style.display='flex';
+  document.getElementById('chip-street-name').textContent=name;
+  document.getElementById('house-row').style.display='flex';
+  setTimeout(()=>document.getElementById('l-house2').focus(),50);
+  updateLiefSum();
+}
+function clearStreet(){
+  selStreet=null;
+  document.getElementById('street-chip').style.display='none';
+  document.getElementById('street-row').style.display='grid';
+  document.getElementById('street-inp').value='';
+  document.getElementById('house-row').style.display='none';
+  document.getElementById('l-house2').value='';
+  updateLiefSum();
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#city-sw'))document.getElementById('city-dd').classList.remove('open');
+  if(!e.target.closest('#street-row'))document.getElementById('street-dd').classList.remove('open');
+});
+function selLiefTime(btn,mode){
+  liefTimeMode=mode;
+  document.querySelectorAll('#liefern-panel .t-opt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('lief-picker').classList.toggle('show',mode==='uhrzeit');
+  document.getElementById('sofort-badge').style.display=mode==='sofort'?'':'none';
+  updateLiefSum();
+}
+function updateLiefSum(){
+  const name=document.getElementById('l-name').value.trim();
+  const phone=document.getElementById('l-phone').value.trim();
+  let addr='';
+  if(addrMode==='auto'&&selCity){
+    const street=selStreet||'';
+    const house=(document.getElementById('l-house2').value||document.getElementById('l-house').value||'').trim();
+    addr=`${street}${house?' '+house:''}, ${PLZ[selCity]} ${selCity}`.replace(/^,\s*/,'').trim();
+  } else if(addrMode==='manual'){
+    const mc=document.getElementById('m-city').value.trim();
+    const ms=document.getElementById('m-street').value.trim();
+    const mh=document.getElementById('m-house').value.trim();
+    addr=[ms,mh?mh:null,mc].filter(Boolean).join(', ');
+  }
+  let timeStr='Sofort';
+  if(liefTimeMode==='uhrzeit'){
+    const h=String(document.getElementById('lh').value).padStart(2,'0');
+    const m=String(document.getElementById('lm').value).padStart(2,'0');
+    timeStr=`${h}:${m} Uhr`;
+  }
+  const hasAny=name||phone||addr;
+  document.getElementById('lief-sum').classList.toggle('show',!!hasAny);
+  const show=(id,txt)=>{document.getElementById(id).style.display=txt?'flex':'none';};
+  show('ls-name',name);document.getElementById('ls-name-txt').textContent=name;
+  show('ls-phone',phone);document.getElementById('ls-phone-txt').textContent=phone;
+  show('ls-addr',addr);document.getElementById('ls-addr-txt').textContent=addr;
+  document.getElementById('ls-time-txt').textContent=timeStr;
+  // sync to invoice
+  document.getElementById('inv-addr').classList.add('show');
+  document.getElementById('ia-type-lbl').textContent='🚴 Liefern';
+  show('ia-name-r',name);document.getElementById('ia-name').textContent=name;
+  show('ia-phone-r',phone);document.getElementById('ia-phone').textContent=phone;
+  show('ia-addr-r',addr);document.getElementById('ia-addr').textContent=addr;
+  document.getElementById('ia-tisch-r').style.display='none';
+  document.getElementById('ia-time').textContent=timeStr;
+}
+
+// ════════════════════════════════════════════════════════
+// ABHOLEN
+// ════════════════════════════════════════════════════════
+function selAbhTime(btn,mode){
+  document.querySelectorAll('#abholen-panel .t-opt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('abh-picker').classList.toggle('show',mode==='uhrzeit');
+}
+
+// ════════════════════════════════════════════════════════
+// HIER ESSEN
+// ════════════════════════════════════════════════════════
+const tg=document.getElementById('tbl-grid');
+for(let i=1;i<=30;i++){
+  const b=document.createElement('button');b.className='tbl-btn';b.textContent=i;
+  b.onclick=()=>{document.querySelectorAll('.tbl-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('tbl-manual').value=i;};
+  tg.appendChild(b);
+}
+function onTblManual(){document.querySelectorAll('.tbl-btn').forEach(x=>x.classList.remove('on'));}
+
+// ════════════════════════════════════════════════════════
+// FREI TEXT
+// ════════════════════════════════════════════════════════
+function onFT(){
+  const v=document.getElementById('ft-area').value;
+  document.getElementById('ft-count').textContent=v.length+' Zeichen';
+  document.getElementById('ft-prev-txt').textContent=v;
+  document.getElementById('ft-inv-txt').textContent=v;
+  document.getElementById('ft-prev').classList.toggle('show',!!v.trim());
+}
+function clearFT(){document.getElementById('ft-area').value='';onFT();}
+function printFT(){goInv();setTimeout(()=>window.print(),200);}
+function goInv(){go(2,document.querySelectorAll('.sb-btn')[2]);}
+
+// ════════════════════════════════════════════════════════
+// EXTRAS DATA
+// ════════════════════════════════════════════════════════
+const EXTRAS={
+  // MEAT +2€
+  kebap:{label:'Extra Kebap',price:2.00,cat:'meat'},
+  haehnchen:{label:'Extra Hähnchen',price:2.00,cat:'meat'},
+  sucuk:{label:'Extra Sucuk',price:2.00,cat:'meat'},
+  salami:{label:'Extra Salami',price:2.00,cat:'meat'},
+  schinken:{label:'Extra Schinken',price:2.00,cat:'meat'},
+  thunfisch:{label:'Extra Thunfisch',price:2.00,cat:'meat'},
+  bolognese:{label:'Extra Bolognese',price:2.00,cat:'meat'},
+  // VEG +1€
+  cheese:{label:'Extra Käse',price:1.00,cat:'veg'},
+  hirtenkase:{label:'Extra Hirtenkäse',price:1.00,cat:'veg'},
+  mozzarella:{label:'Extra Mozzarella',price:1.00,cat:'veg'},
+  cheddar:{label:'Extra Cheddar',price:1.00,cat:'veg'},
+  mushrooms:{label:'Extra Pilze',price:1.00,cat:'veg'},
+  olives:{label:'Extra Oliven',price:1.00,cat:'veg'},
+  onions:{label:'Extra Zwiebeln',price:1.00,cat:'veg'},
+  paprika:{label:'Extra Paprika',price:1.00,cat:'veg'},
+  mais:{label:'Extra Mais',price:1.00,cat:'veg'},
+  tomaten:{label:'Extra Tomaten',price:1.00,cat:'veg'},
+  brokkoli:{label:'Extra Brokkoli',price:1.00,cat:'veg'},
+  jalapenos:{label:'Extra Jalapeños',price:1.00,cat:'veg'},
+  peperoni:{label:'Extra Peperoni',price:1.00,cat:'veg'},
+  spargel:{label:'Extra Spargel',price:1.00,cat:'veg'},
+  ananas:{label:'Extra Ananas',price:1.00,cat:'veg'},
+  ei:{label:'Extra Ei',price:1.00,cat:'veg'},
+  // SIDE
+  broetchen:{label:'4 ofenfrische Brötchen',price:1.50,cat:'side'},
+  // SAUCE +1€
+  hollandaise:{label:'Sauce Hollandaise',price:1.00,cat:'sauce'},
+  bbq:{label:'BBQ-Sauce',price:1.00,cat:'sauce'},
+  tzatziki:{label:'Tzatziki',price:1.00,cat:'sauce'},
+  chili:{label:'Chili-Cheese-Sauce',price:1.00,cat:'sauce'},
+  knoblauch:{label:'Knoblauchsauce',price:1.00,cat:'sauce'},
+  remoulade:{label:'Remoulade',price:1.00,cat:'sauce'},
+  mayo:{label:'Mayonnaise',price:1.00,cat:'sauce'},
+  ketchup:{label:'Ketchup',price:1.00,cat:'sauce'},
+  sweetChili:{label:'Sweet-Chili-Sauce',price:1.00,cat:'sauce'},
+  cocktail:{label:'Cocktailsauce',price:1.00,cat:'sauce'},
+  // DRESSING free
+  dressingJoghurt:{label:'Joghurt-Dressing',price:0,cat:'dressing'},
+  dressingFrench:{label:'French Dressing',price:0,cat:'dressing'},
+  dressingItalien:{label:'Italienisches Dressing',price:0,cat:'dressing'},
+  dressingJoppi:{label:'Joppie-Dressing',price:0,cat:'dressing'},
+  dressingGranatapfel:{label:'Granatapfel-Dressing',price:0,cat:'dressing'},
+  dressingKnoblauch:{label:'Knoblauch-Dressing',price:0,cat:'dressing'},
+};
+
+// ════════════════════════════════════════════════════════
+// MODAL STATE
+// ════════════════════════════════════════════════════════
+let modalState=null;
+
+function getExtraPrice(key,isFamilie,saucePriceOverride){
+  const ex=EXTRAS[key];if(!ex)return 0;
+  if(isFamilie)return ex.cat==='meat'?4:ex.cat==='veg'?2:ex.cat==='sauce'?2:ex.price;
+  if(ex.cat==='sauce'&&saucePriceOverride)return saucePriceOverride;
+  return ex.price;
+}
+
+function openModal(item){
+  const sizes=item.sizes?Object.keys(item.sizes):null;
+  modalState={
+    item,
+    selectedSize:sizes?sizes[0]:null,
+    extras:[],
+    removed:[],
+    note:'',
+    freeSauce:item.freeSauce||null,
+    freeDressing:item.freeDressing||null,
+    editKey:null,
+    manualExtras:[]
+  };
+  document.getElementById('modal-id').textContent='#'+item.id;
+  document.getElementById('modal-name').textContent=item.name;
+  document.getElementById('modal-desc').textContent=item.desc||'';
+  buildModalBody();
+  updateModalTotal();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');modalState=null;}
+function closeModalOutside(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+
+function buildModalBody(){
+  const{item,selectedSize:size,extras,removed,freeSauce,freeDressing}=modalState;
+  const isFamilie=size==='Familie';
+  const spo=item.saucePriceOverride||1;
+  let html='';
+
+  // SIZE
+  if(item.sizes){
+    html+=`<div class="ms"><div class="ms-title">📏 Größe wählen</div><div class="size-opts">`;
+    Object.entries(item.sizes).forEach(([sz,pr])=>{
+      const on=sz===size?'on':'';
+      html+=`<div class="size-opt ${on}" onclick="selModalSize('${sz}')"><span class="so-sz">${sz}</span><span class="so-pr">${fmt(pr)}</span></div>`;
+    });
+    html+=`</div></div>`;
+  }
+
+  // FREE SAUCE
+  if(item.freeSauce){
+    const sauces=['tzatziki','chili','bbq','knoblauch','mayo','ketchup','hollandaise','remoulade','cocktail','sweetChili'];
+    html+=`<div class="free-sauce-wrap"><div class="free-sauce-lbl">🆓 Kostenlose Sauce (1 inklusive)</div><div class="free-chips">`;
+    sauces.forEach(s=>{
+      const ex=EXTRAS[s];if(!ex)return;
+      const on=freeSauce===s?'on':'';
+      const lbl=ex.label.replace('Extra ','').replace('Sauce ','').replace('-Sauce','');
+      html+=`<span class="free-chip ${on}" onclick="selFreeSauce('${s}')">${lbl}</span>`;
+    });
+    html+=`</div></div>`;
+  }
+
+  // FREE DRESSING
+  if(item.freeDressing){
+    const dressings=['dressingJoghurt','dressingFrench','dressingItalien','dressingJoppi','dressingGranatapfel','dressingKnoblauch'];
+    html+=`<div class="dressing-wrap"><div class="dressing-lbl">🥗 Dressing wählen (inklusive)</div><div class="free-chips">`;
+    dressings.forEach(d=>{
+      const ex=EXTRAS[d];if(!ex)return;
+      const on=freeDressing===d?'on':'';
+      const lbl=ex.label.replace('-Dressing','').replace(' Dressing','');
+      html+=`<span class="dressing-chip ${on}" onclick="selFreeDressing('${d}')">${lbl}</span>`;
+    });
+    html+=`</div></div>`;
+  }
+
+  // REMOVE INGREDIENTS
+  if(item.ing&&item.ing.length){
+    html+=`<div class="remove-wrap"><div class="remove-lbl">🚫 Zutaten weglassen</div><div class="remove-chips">`;
+    item.ing.forEach(ing=>{
+      const on=removed.includes(ing)?'on':'';
+      html+=`<span class="remove-chip ${on}" onclick="toggleRemove('${ing.replace(/'/g,"\\'")}')">${ing}</span>`;
+    });
+    html+=`</div></div>`;
+  }
+
+  // EXTRAS
+  if(item.ex&&item.ex.length){
+    const groups={meat:[],veg:[],sauce:[],side:[]};
+    item.ex.forEach(key=>{const ex=EXTRAS[key];if(ex&&groups[ex.cat])groups[ex.cat].push(key);});
+    const labels={
+      meat:isFamilie?'🥩 Fleisch (+4,00 €/Stück)':'🥩 Fleisch (+2,00 €/Stück)',
+      veg:isFamilie?'🥦 Gemüse & Käse (+2,00 €/Stück)':'🥦 Gemüse & Käse (+1,00 €/Stück)',
+      sauce:`🫙 Saucen (+${spo.toFixed(2).replace('.',',')} €)`,
+      side:'🍞 Beilagen'
+    };
+    let extHtml='';
+    for(const[cat,keys]of Object.entries(groups)){
+      if(!keys.length)continue;
+      extHtml+=`<div class="extras-group"><div class="eg-title">${labels[cat]}</div><div class="extras-chips">`;
+      keys.forEach(key=>{
+        const ex=EXTRAS[key];
+        const on=extras.includes(key)?'on':'';
+        const pr=getExtraPrice(key,isFamilie,spo);
+        const prStr=pr>0?` <span class="ep">+${fmt(pr)}</span>`:'';
+        extHtml+=`<span class="extra-chip ${on}" onclick="toggleExtra('${key}')">${ex.label.replace('Extra ','')}${prStr}</span>`;
+      });
+      extHtml+=`</div></div>`;
+    }
+    if(extHtml){
+      html+=`<div class="ms"><div class="ms-title">➕ Extras hinzufügen</div>${extHtml}</div>`;
+    }
+  }
+
+  // MANUAL EXTRAS
+  const mTags=modalState.manualExtras.map((me,i)=>
+    `<span class="manual-tag">
+      <span>${me.name}</span>
+      <span class="mt-price">+${fmt(me.price)}</span>
+      <button class="mt-rm" onclick="removeManualExtra(${i})" title="Entfernen">×</button>
+    </span>`).join('');
+  html+=`<div class="manual-extra-wrap">
+    <div class="manual-extra-lbl">✏️ Manuelle Extras hinzufügen</div>
+    <div class="manual-extra-row">
+      <input class="manual-extra-name" id="me-name" type="text" placeholder="z.B. extra scharf, Soße extra…"/>
+      <input class="manual-extra-price" id="me-price" type="number" min="0" step="0.50" placeholder="0,00" value=""/>
+      <button class="manual-add-btn" onclick="addManualExtra()"><i class="ti ti-plus"></i>Hinzufügen</button>
+    </div>
+    ${mTags?`<div class="manual-tags">${mTags}</div>`:''}
+  </div>`;
+
+  // NOTE
+  html+=`<div class="ms"><div class="ms-title">📝 Anmerkung</div>
+    <textarea class="note-inp" rows="2" placeholder="z.B. extra scharf, ohne Sauce…" oninput="modalState.note=this.value">${modalState.note||''}</textarea>
+  </div>`;
+
+  document.getElementById('modal-body').innerHTML=html;
+}
+
+function selModalSize(s){
+  modalState.selectedSize=s;
+  buildModalBody();
+  updateModalTotal();
+}
+function selFreeSauce(s){modalState.freeSauce=modalState.freeSauce===s?null:s;buildModalBody();}
+function selFreeDressing(d){modalState.freeDressing=modalState.freeDressing===d?null:d;buildModalBody();}
+function toggleRemove(ing){
+  const idx=modalState.removed.indexOf(ing);
+  if(idx>-1)modalState.removed.splice(idx,1);else modalState.removed.push(ing);
+  buildModalBody();
+}
+function toggleExtra(key){
+  const idx=modalState.extras.indexOf(key);
+  if(idx>-1)modalState.extras.splice(idx,1);else modalState.extras.push(key);
+  buildModalBody();
+  updateModalTotal();
+}
+function addManualExtra(){
+  const nameEl=document.getElementById('me-name');
+  const priceEl=document.getElementById('me-price');
+  const name=(nameEl.value||'').trim();
+  const price=parseFloat(priceEl.value)||0;
+  if(!name)return;
+  modalState.manualExtras.push({name,price});
+  nameEl.value='';
+  priceEl.value='';
+  buildModalBody();
+  updateModalTotal();
+  // re-focus name input
+  setTimeout(()=>{const el=document.getElementById('me-name');if(el)el.focus();},50);
+}
+function removeManualExtra(i){
+  modalState.manualExtras.splice(i,1);
+  buildModalBody();
+  updateModalTotal();
+}
+
+function updateModalTotal(){
+  if(!modalState)return;
+  const{item,selectedSize:size,extras,manualExtras}=modalState;
+  const isFamilie=size==='Familie';
+  const spo=item.saucePriceOverride||1;
+  let total=item.sizes?(item.sizes[size]||0):(item.price||0);
+  extras.forEach(k=>{total+=getExtraPrice(k,isFamilie,spo);});
+  (manualExtras||[]).forEach(me=>{total+=me.price||0;});
+  document.getElementById('modal-total').textContent=fmt(total);
+}
+
+function addToCartFromModal(){
+  if(!modalState)return;
+  const{item,selectedSize:size,extras,removed,freeSauce,freeDressing,note,manualExtras}=modalState;
+  const isFamilie=size==='Familie';
+  const spo=item.saucePriceOverride||1;
+  let total=item.sizes?(item.sizes[size]||0):(item.price||0);
+  const extLabels=[];
+  extras.forEach(k=>{
+    total+=getExtraPrice(k,isFamilie,spo);
+    extLabels.push(EXTRAS[k].label);
+  });
+  (manualExtras||[]).forEach(me=>{
+    total+=me.price||0;
+    if(me.price>0) extLabels.push(`${me.name} (+${fmt(me.price)})`);
+    else extLabels.push(me.name);
+  });
+  const sizeLabel=size?` (${size})`:'';
+  const removedLabel=removed.length?` [ohne: ${removed.join(', ')}]`:'';
+  const extLabel=extLabels.length?` + ${extLabels.join(', ')}`:'';
+  const noteLabel=note?` · ${note}`:'';
+  const fsLabel=freeSauce&&EXTRAS[freeSauce]?` · ${EXTRAS[freeSauce].label}`:'';
+  const fdLabel=freeDressing&&EXTRAS[freeDressing]?` · ${EXTRAS[freeDressing].label}`:'';
+  const fullName=`#${item.id} ${item.name}${sizeLabel}${removedLabel}${extLabel}${fsLabel}${fdLabel}${noteLabel}`;
+  const key=Date.now()+'|'+item.id;
+  cart.push({k:key,n:fullName,p:total,q:1});
+  closeModal();
+  renderCart();
+  updateInvoice();
+}
+
+// ════════════════════════════════════════════════════════
+// CATEGORIES
+// ════════════════════════════════════════════════════════
+function buildCats(){
+  const g=document.getElementById('cats-g');g.innerHTML='';
+  catKeys.forEach(k=>{
+    const cat=MENU[k];
+    const b=document.createElement('button');
+    b.className='cat-b'+(k===activeCat?' on':'');
+    b.style.background=cat.bg;
+    b.innerHTML=`<div class="cb-dot" style="background:${cat.c};">${cat.l}</div><span class="cb-lbl" style="color:${cat.t};">${cat.title}</span>`;
+    b.onclick=()=>{activeCat=k;document.getElementById('cat-lbl').textContent=cat.title;buildCats();buildProducts();};
+    g.appendChild(b);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// PRODUCTS — opens modal on click
+// ════════════════════════════════════════════════════════
+function buildProducts(){
+  const area=document.getElementById('products-area');
+  const cat=MENU[activeCat];
+  const q=(document.getElementById('prod-search-inp').value||'').trim().toLowerCase();
+  let items=cat?cat.items:[];
+  if(q)items=items.filter(p=>p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q));
+  if(!items.length){area.innerHTML='<div class="prod-empty"><i class="ti ti-tools-kitchen-2"></i><p>Keine Artikel gefunden</p></div>';return;}
+  area.innerHTML=items.map(p=>{
+    const badges=(p.isNew?'<span class="badge-new">NEU</span>':'')+(p.isSpicy?'<span class="badge-hot">🌶</span>':'');
+    let priceStr='';
+    if(p.sizes){
+      const vals=Object.values(p.sizes);
+      const mn=Math.min(...vals),mx=Math.max(...vals);
+      priceStr=mn===mx?fmt(mn):`ab ${fmt(mn)}`;
+    } else {
+      priceStr=fmt(p.price);
+    }
+    return `<div class="prod-card" onclick="openModal(findItem('${p.id}'))" style="cursor:pointer;">
+      <div class="prod-head"><span class="prod-num">${p.id}</span><span class="prod-name">${p.name}</span></div>
+      ${badges?`<div class="prod-badges">${badges}</div>`:''}
+      <div class="prod-price-row"><span class="prod-price">${priceStr}</span>${p.sizes?'<span style="font-size:9px;color:var(--text3);margin-left:4px;">Größen wählen →</span>':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function findItem(id){
+  for(const cat of Object.values(MENU)){
+    const it=cat.items.find(x=>x.id===id);
+    if(it)return it;
+  }
+  return null;
+}
+
+// ════════════════════════════════════════════════════════
+// CART
+// ════════════════════════════════════════════════════════
+function changeQty(k,d){
+  const ex=cart.find(x=>x.k===k);if(!ex)return;
+  ex.q+=d;if(ex.q<=0)cart=cart.filter(x=>x.k!==k);
+  renderCart();updateInvoice();
+}
+function clearCart(){cart=[];renderCart();updateInvoice();}
+function renderCart(){
+  const el=document.getElementById('cart-items');
+  const count=cart.reduce((s,x)=>s+x.q,0);
+  const sub=cart.reduce((s,x)=>s+x.p*x.q,0);
+  const badge=document.getElementById('cart-badge');
+  badge.style.display=count>0?'flex':'none';badge.textContent=count;
+  document.getElementById('sub-t').textContent=fmt(sub);
+  document.getElementById('grand-t').textContent=fmt(sub);
+  if(!cart.length){el.innerHTML='<div class="cart-empty-s"><i class="ti ti-shopping-cart"></i><p>Noch leer</p></div>';return;}
+  el.innerHTML=cart.map(x=>`
+    <div class="cart-item">
+      <div class="ci-top">
+        <div class="ci-name">${x.n}</div>
+        <div class="ci-qty">
+          <button class="ci-btn" onclick="changeQty('${x.k.replace(/'/g,"\\'")}', -1)">−</button>
+          <span class="ci-n">${x.q}</span>
+          <button class="ci-btn" onclick="changeQty('${x.k.replace(/'/g,"\\'")}', 1)">+</button>
+        </div>
+      </div>
+      <div class="ci-price">${fmt(x.p)} × ${x.q} = <strong>${fmt(x.p*x.q)}</strong></div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// INVOICE
+// ════════════════════════════════════════════════════════
+function updateInvoice(){
+  const sub=cart.reduce((s,x)=>s+x.p*x.q,0);
+  const del=activeType==='Liefern'?2:0;
+  document.getElementById('inv-sub').textContent=fmt(sub);
+  document.getElementById('inv-del').textContent=fmt(del);
+  document.getElementById('inv-total').textContent=fmt(sub+del);
+  const rows=document.getElementById('inv-rows');
+  rows.innerHTML=cart.length
+    ?cart.map(x=>`<tr><td>${x.n}</td><td><span class="qb">${x.q}</span></td><td>${fmt(x.p)}</td><td>${fmt(x.p*x.q)}</td></tr>`).join('')
+    :'<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text3);font-size:13px;">Warenkorb ist leer</td></tr>';
+  document.getElementById('note-txt').textContent=document.getElementById('gen-note')?.value||'—';
+}
+function selP(el){
+  document.querySelectorAll('.pgll').forEach(p=>p.classList.remove('on'));el.classList.add('on');
+  document.getElementById('inv-tp').textContent=el.textContent;
+}
+
+// ════════════════════════════════════════════════════════
+// TIME SELECTS
+// ════════════════════════════════════════════════════════
+function buildTS(hId,mId){
+  const now=new Date();
+  const hS=document.getElementById(hId),mS=document.getElementById(mId);
+  for(let h=0;h<24;h++){const o=document.createElement('option');o.value=h;o.textContent=String(h).padStart(2,'0');if(h===now.getHours())o.selected=true;hS.appendChild(o);}
+  for(let m=0;m<60;m+=5){const o=document.createElement('option');o.value=m;o.textContent=String(m).padStart(2,'0');mS.appendChild(o);}
+}
+buildTS('lh','lm');buildTS('ah','am');
+document.getElementById('lh').addEventListener('change',updateLiefSum);
+document.getElementById('lm').addEventListener('change',updateLiefSum);
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+const now=new Date();
+document.getElementById('inv-d').textContent=now.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+document.getElementById('inv-t').textContent=now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+document.getElementById('hw-time').textContent=now.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'short'})+' · '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+document.getElementById('inv-no').textContent=Math.floor(2000+Math.random()*999);
+buildCats();buildProducts();renderCart();
+</script>
+</body>
+</html>
